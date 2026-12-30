@@ -63,7 +63,7 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 .scene>div>div{position:absolute;inset:calc(1*var(--u)) 0 0}
 
 /* partita */
-#game{min-height:100dvh;display:grid;gap:14px 28px;padding:16px 24px;grid-template-columns:minmax(260px,350px) auto;grid-template-rows:1fr auto auto auto auto 1fr;grid-template-areas:". board" "top board" "who board" "msg board" "act board" ". board";justify-content:center;align-items:center}
+#game{min-height:100dvh;display:grid;gap:14px 28px;padding:16px 24px;grid-template-columns:clamp(236px,27vw,350px) auto;grid-template-rows:1fr auto auto auto auto 1fr;grid-template-areas:". board" "top board" "who board" "msg board" "act board" ". board";justify-content:center;align-items:center}
 .top{grid-area:top;display:flex;align-items:center;gap:8px}
 .top h2{font-size:52px;display:flex;align-items:center;gap:.14em;flex:1}
 .icon{width:46px;height:46px;border:0;border-radius:50%;background:var(--card);font-weight:700;font-size:19px;box-shadow:0 2px 6px #1e2a2a33;display:grid;place-items:center}
@@ -125,10 +125,14 @@ dialog h2{font-size:44px;margin-bottom:6px}
 #end h2{font-size:58px}#end p{margin:0 0 16px}
 #end .row{flex-direction:column}#end .row .btn{flex:none}
 
-@media(max-width:860px),(max-aspect-ratio:1/1){
+@media(max-aspect-ratio:11/10){
  #game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;grid-template-areas:"top" "who" "board" "msg" "act";padding:10px 12px 14px;gap:10px;align-content:space-between;justify-items:stretch}
  .boardbox{justify-self:center}
  .top h2{font-size:38px}.msg{min-height:98px;padding:10px 14px}
+}
+@media(max-height:460px) and (min-aspect-ratio:11/10){
+ #game{gap:8px 28px;padding:8px 24px}.top h2{font-size:34px}.msg{min-height:90px;padding:8px 12px;font-size:15px;line-height:1.35}
+ .who div{padding:5px 6px;gap:5px}.who img{width:32px}
 }
 @media(max-width:860px){
  #home{grid-template-columns:minmax(0,560px);padding:18px 16px;gap:10px;align-content:start}
@@ -582,9 +586,9 @@ async function start(){
 function resume(){G++;lev=mem.game.lev;S=mem.game.s;turn=null;last=-1;stage='pawn';show(true);build(S);if(S.player){draw(false);cpu()}else{draw(false);guide()}}
 
 /* misura: il campo riempie lo spazio che resta */
-function fit(){if($('game').hidden)return;const W=document.documentElement.clientWidth,H=innerHeight,tall=W<=860||W/H<=1;let u;
+function fit(){if($('game').hidden)return;const W=document.documentElement.clientWidth,H=innerHeight,tall=matchMedia('(max-aspect-ratio:11/10)').matches;let u;
   if(tall){let rest=0;for(const q of['.top','.who','.msg','.act'])rest+=document.querySelector('#game '+q).offsetHeight;u=Math.max(Math.min((W-16)/18.3,(H-rest-70)/15.33),Math.min(15,(W-16)/18.3))}
-  else u=Math.min((W-300-76)/18.3,(H-34)/15.33,62);
+  else u=Math.min((W-Math.min(350,Math.max(236,W*.27))-82)/18.3,(H-34)/15.33,62);
   document.documentElement.style.setProperty('--u',u.toFixed(2)+'px')}
 addEventListener('resize',fit);
 
