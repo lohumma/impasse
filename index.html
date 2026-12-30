@@ -138,8 +138,8 @@ dialog h2{font-size:44px;margin-bottom:6px}
 .fig figure{margin:0}.fig figcaption{font-size:14px;line-height:1.35;margin-top:5px;text-align:center}
 .fig:has(>figure:only-child){max-width:600px;margin-inline:auto}
 .signs{position:absolute;left:0;top:0;width:100%;height:calc(var(--rows)*2.616*var(--u));overflow:visible;pointer-events:none;fill:none}
-.act{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center;margin:8px 0}.act .fig{margin:0}
-@media(max-width:560px){.act{grid-template-columns:130px 1fr;gap:12px}#book h3{font-size:28px}}
+.how{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center;margin:8px 0}.how .fig{margin:0}
+@media(max-width:560px){.how{grid-template-columns:130px 1fr;gap:12px}#book h3{font-size:28px}}
 .close{position:sticky;z-index:5;bottom:-22px;margin:0 -22px -22px;padding:12px 22px;background:#f3f4ec}.close .btn{width:100%}
 #end{width:min(430px,calc(100vw - 24px));text-align:center}
 #end img{height:min(210px,30dvh);margin:0 auto 8px;display:block}
@@ -477,9 +477,9 @@ it:[
 ['2. Scegli una tessera',`<p>Guarda il colore della tessera su cui la Lumína si è fermata. Scegli una tessera <b>dello stesso colore</b>, in qualsiasi punto del campo. Deve essere <b>libera</b>, cioè senza Lumíne sopra, e <b>non allagata</b>.</p>
 [scelta|La Lumína bianca si è fermata sul giallo: può scegliere le gialle con la spunta. Non può scegliere quella con una Lumína sopra, né quella allagata]
 <p>Che cosa succede dipende dalla tessera che scegli:</p>
-<div class="act">[senza||]<p><b>Senza fiume: metti un fiume.</b> Lo appoggi sul lato che vuoi.</p></div>
-<div class="act">[con||]<p><b>Con un fiume: spostalo.</b> Lo metti su uno degli altri tre lati, mai dov'era, e aggiungi un segnalino goccia. Da ora quel fiume non si sposta più.</p></div>
-<div class="act">[trabocca||]<p><b>Con un segnalino goccia: trabocca.</b> Il fiume non si sposta e la tessera si allaga subito.</p></div>
+<div class="how">[senza||]<p><b>Senza fiume: metti un fiume.</b> Lo appoggi sul lato che vuoi.</p></div>
+<div class="how">[con||]<p><b>Con un fiume: spostalo.</b> Lo metti su uno degli altri tre lati, mai dov'era, e aggiungi un segnalino goccia. Da ora quel fiume non si sposta più.</p></div>
+<div class="how">[trabocca||]<p><b>Con un segnalino goccia: trabocca.</b> Il fiume non si sposta e la tessera si allaga subito.</p></div>
 <p class="note">Se non c'è nessuna tessera che puoi scegliere, il turno finisce dopo il movimento.</p>`],
 ['Il fiume straripa',`<p>Una tessera con il segnalino goccia si allaga quando una Lumína, tua o dell'avversario, <b>la attraversa</b> oppure <b>riparte da lì</b>. Fermarsi sopra non basta.</p>
 [attraversa|La attraversa...|...e la tessera si allaga]
@@ -528,9 +528,9 @@ en:[
 ['2. Choose a tile',`<p>Look at the colour of the tile the Lumína stopped on. Choose a tile <b>of the same colour</b>, anywhere on the board. It must be <b>free</b>, with no Lumína on it, and <b>not flooded</b>.</p>
 [scelta|The white Lumína stopped on yellow: White can choose the yellow tiles with a tick, but not the one with a Lumína on it, nor the flooded one]
 <p>What happens depends on the tile you choose:</p>
-<div class="act">[senza||]<p><b>No river: place a river.</b> Put it on whichever side you like.</p></div>
-<div class="act">[con||]<p><b>With a river: move it.</b> Put it on one of the other three sides, never where it was, and add a droplet token. From now on that river can't be moved again.</p></div>
-<div class="act">[trabocca||]<p><b>With a droplet token: it floods.</b> The river does not move and the tile floods at once.</p></div>
+<div class="how">[senza||]<p><b>No river: place a river.</b> Put it on whichever side you like.</p></div>
+<div class="how">[con||]<p><b>With a river: move it.</b> Put it on one of the other three sides, never where it was, and add a droplet token. From now on that river can't be moved again.</p></div>
+<div class="how">[trabocca||]<p><b>With a droplet token: it floods.</b> The river does not move and the tile floods at once.</p></div>
 <p class="note">If there is no tile you can choose, your turn ends after the move.</p>`],
 ['The river floods',`<p>A tile with a droplet token floods when a Lumína, yours or your opponent's, <b>crosses it</b> or <b>leaves it</b>. Stopping on it is not enough.</p>
 [attraversa|She crosses it...|...and the tile floods]
@@ -852,7 +852,7 @@ function fit(){if($('game').hidden)return;const W=document.documentElement.clien
 addEventListener('resize',fit);
 
 /* versione nuova sul sito: chi ha in memoria la copia vecchia la cambia da solo, mai durante una partita */
-const VER='d5ff4d183436';let asking=false;
+const VER='8a0b320e63dd';let asking=false;
 async function fresh(){if(asking||!/github\.io$|^localhost$/.test(location.hostname)||!$('game').hidden)return;asking=true;
   try{const r=await fetch('versione.txt?'+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';
     if(/^[0-9a-f]{12}$/.test(v)&&v!==VER&&sessionStorage.impasseVer!==v){
