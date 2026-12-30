@@ -46,6 +46,9 @@ fieldset{border:0;padding:0;margin:0 0 18px}
 legend{font-weight:700;padding:0;margin-bottom:8px}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .levels label{position:relative;background:var(--card);border-radius:12px;padding:10px 8px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 8px #1e2a2a33;border:3px solid transparent}
+.levels label.wide{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;text-align:left;padding:8px 14px}
+.wide .three{display:flex;grid-row:1/3}.wide .three img{height:58px;margin:0 -5px 0 0}.wide b{align-self:end}.wide small{align-self:start;font-size:14px}
+#whoF:disabled{opacity:.4}
 .levels img{height:92px;display:block;margin:0 auto 6px}
 .levels b{font:400 25px/1 Bebas,Impact,sans-serif;display:block}
 .levels small{font-size:13px;line-height:1.3;display:block;margin-top:4px}
@@ -75,6 +78,8 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 .pips{display:flex;gap:5px;margin-top:5px}
 .pips i{width:20px;height:9px;border-radius:9px;border:2px solid var(--ink)}.pips i.x{background:var(--red);border-color:var(--red)}
 .msg{grid-area:msg;background:var(--card);border-left:8px solid var(--red);border-radius:4px 12px 12px 4px;padding:12px 16px;min-height:104px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.msg{position:relative}#bar{position:absolute;left:0;bottom:0;height:5px;background:var(--red);border-radius:0 5px 5px 0;transition:width .3s}
+.tut .msg{min-height:176px;justify-content:flex-start}.msg.no{animation:no .3s}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .msg h3{font-size:25px;color:var(--red)}.msg p{margin:0}
 .msg .btn{min-height:44px;padding:6px 12px;background:var(--yel);box-shadow:none}
 .act{grid-area:act;display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
@@ -109,6 +114,8 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 @keyframes pulse{to{opacity:.6}}
 .hit.sel{box-shadow:0 0 0 calc(.17*var(--u)) #ffd640,0 0 calc(.8*var(--u)) #ffd640}
 .hit.last{box-shadow:0 0 0 calc(.13*var(--u)) #46aaff}
+.hit.mark{box-shadow:0 0 0 calc(.15*var(--u)) #46aaff,0 0 calc(.8*var(--u)) #46aaff}
+.side:disabled{opacity:.35;cursor:default}.side.go{background:#ffd640;color:var(--ink);animation:pop .7s ease-in-out infinite alternate}@keyframes pop{to{scale:1.22}}
 .side{position:absolute;z-index:900;width:36px;height:36px;margin:-18px;border-radius:50%;border:2px solid #fff;background:var(--blu);color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px #0008}
 .side.on{background:var(--yel);color:var(--ink)}
 .side svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
@@ -132,14 +139,14 @@ dialog h2{font-size:44px;margin-bottom:6px}
 }
 @media(max-height:460px) and (min-aspect-ratio:11/10){
  #game{gap:8px 28px;padding:8px 24px}.top h2{font-size:34px}.msg{min-height:90px;padding:8px 12px;font-size:15px;line-height:1.35}
- .who div{padding:5px 6px;gap:5px}.who img{width:32px}
+ .tut .msg{min-height:128px;font-size:14px}.tut .msg h3{font-size:21px}.who div{padding:5px 6px;gap:5px}.who b{font-size:13px}.who img{width:32px}
 }
 @media(max-width:860px){
  #home{grid-template-columns:minmax(0,560px);padding:18px 16px;gap:10px;align-content:start}
  #home .lead{font-size:16px;margin:4px 0 0}
  #home h1{font-size:72px}
  #home>.scene{order:0}#home form{order:1}
- .levels img{height:70px}
+ .levels img{height:70px}.wide .three img{height:48px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
@@ -160,7 +167,7 @@ dialog h2{font-size:44px;margin-bottom:6px}
     <div class="scene" id="heroSmall"></div>
     <form id="setup">
       <fieldset><legend data-t="against"></legend><div class="levels" id="levels"></div></fieldset>
-      <fieldset><legend data-t="who"></legend><div class="seg">
+      <fieldset id="whoF"><legend data-t="who"></legend><div class="seg">
         <label><input type="radio" name="first" id="f-r" value="r" checked><span data-t="lot"></span></label>
         <label><input type="radio" name="first" id="f-0" value="0"><span data-t="you"></span></label>
         <label><input type="radio" name="first" id="f-1" value="1"><span data-t="cpu"></span></label></div></fieldset>
@@ -181,7 +188,7 @@ dialog h2{font-size:44px;margin-bottom:6px}
     <button class="icon" id="exit" data-l="menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></div>
   <div class="who"><div id="w0"></div><div id="w1"></div></div>
   <div class="boardbox"><div class="field" id="field"></div></div>
-  <div class="msg" role="status" aria-live="polite"><h3 id="mh"></h3><p id="mp"></p><div class="row" id="mb" hidden></div></div>
+  <div class="msg" role="status" aria-live="polite"><i id="bar" hidden></i><h3 id="mh"></h3><p id="mp"></p><div class="row" id="mb" hidden></div></div>
   <div class="act"><button class="btn" id="undo" data-t="undo"></button><button class="btn main" id="ok" data-t="ok"></button></div>
 </main>
 
@@ -307,6 +314,51 @@ it:{name:'Italiano',lead:'Il bosco si allaga. Muovi le tue Lumíne bianche, spos
  badH:'Non questa',badWater:'È già acqua. Scegli una tessera {c}.',badLum:'C\'è sopra una Lumína. Scegli una tessera {c} libera.',badCol:'Serve una tessera {c}, come quella su cui sei arrivato.',
  cpuH:'Tocca al computer',think:'Sta pensando…',cpuMove:'Muove una Lumína.',cpuTile:'Sceglie una tessera {c}.',cpuNone:'Il computer non aveva tessere da scegliere.',cpuBrim:'Ha fatto traboccare una tessera {c}.',cpuPut:'Ha messo un fiume su una tessera {c}.',cpuShift:'Ha spostato il fiume di una tessera {c}.',cpuYours:'Una tua Lumína è chiusa e si sdraia.',cpuOwn:'Ha chiuso una sua Lumína.',yourTurn:'Tocca a te: scegli una Lumína bianca.',
  wonH:'Hai vinto!',won:'Due Lumíne nere sono sdraiate.',lostH:'Vince il computer',lost:'Due delle tue Lumíne sono sdraiate.',tally:'Livello {lv}: vinte {a}, perse {b}.',again:'Un\'altra partita',change:'Cambia difficoltà',look:'Guarda il campo',
+ tutName:'Tutorial',tutDesc:'Mai giocato? Parti da qui: ti guido mossa per mossa',next:'Avanti',quit:'Esci',
+ tutWon:'Tutorial completato!',tutEnd:'Ora conosci tutte le regole. Prova una partita vera a livello Facile.',tutPlay:'Gioca a livello Facile',tutAgain:'Ripeti il tutorial',
+ /* deal: preparazione. turns: per ogni turno, i spiegazioni, p Lumína, d arrivo, t tessera, s lato, k conferma */
+ deal:[['Il campo','25 tessere coperte, con l\'acqua in alto. Quelle con il cerchietto e quelle senza si alternano, come in una scacchiera.'],
+  ['I fiumi','Si girano tutte. Dove vedi una goccia stampata, sul lato che indica c\'è già un fiume.'],
+  ['Le Lumíne','Partono sulle rune: tu hai le tre bianche, il computer le tre nere.'],
+  ['Lo scopo','Una Lumína chiusa da tutti e quattro i lati si sdraia. Vinci appena il computer ne ha due sdraiate.']],
+ turns:[
+  {p:['Il tuo turno','Ogni turno ha due parti: muovi una Lumína, poi scegli una tessera. Tocca la Lumína evidenziata.'],
+   d:['1. Muovi','Va su, giù, a destra o a sinistra, mai in diagonale, e scivola finché trova un ostacolo. Tocca la tessera illuminata.'],
+   t:['2. Scegli una tessera','Un fiume l\'ha fermata. Ora conta il colore: sei sul verde, quindi scegli una tessera verde libera. Tocca quella illuminata.'],
+   s:['Metti un fiume','Questa tessera non ha un fiume: ne metti uno tu, sul lato che vuoi. Tocca la freccia gialla.'],
+   k:['Fine del turno','Il fiume blocca il passaggio a tutti, nei due sensi. Premi Conferma.']},
+  {p:['Il campo non ha bordi','Chi esce da un lato rientra da quello opposto. Tocca la Lumína evidenziata.'],
+   d:['Esci e rientra','Uscirà a sinistra e rientrerà da destra. Tocca la tessera illuminata.'],
+   t:['Lumíne come ostacoli','Si è fermata accanto a una Lumína: tutte sono ostacoli, anche le tue. Sei sul marrone: tocca la tessera marrone illuminata.'],
+   s:['Sposta un fiume','Questa tessera ha già un fiume: lo sposti su un altro lato. Tocca la freccia gialla.'],
+   k:['Il segnalino goccia','Con il fiume arriva un segnalino goccia: da ora quel fiume non si sposta più. Conferma.']},
+  {p:['La goccia avvisa','Quando una Lumína attraversa una tessera con il segnalino goccia, il fiume straripa. Proviamo: tocca la Lumína evidenziata.'],
+   d:['Attraversa la goccia','Tocca la tessera illuminata: la Lumína passerà sopra la goccia.'],
+   t:['Tessera allagata','Ora è acqua: un ostacolo per tutti, fino alla fine. La Lumína si è fermata prima di un fiume, che stava sul lato da cui entrava. Tocca la tessera illuminata.'],
+   s:['Metti il fiume','Sei sul marrone e la tessera è marrone. Tocca la freccia gialla.'],
+   k:['Tessere vietate','Non puoi mai scegliere una tessera allagata, né una con sopra una Lumína. Conferma.']},
+  {p:['Anche il computer','Ha spostato un fiume e messo una goccia sulla tessera segnata. Ora un caso speciale: tocca la Lumína evidenziata.'],
+   d:['Giro libero','Su questa colonna non c\'è nessun ostacolo per tutto il giro: allora la fermi dove vuoi. Fermala sulla tessera illuminata.'],
+   t:['Scegli la goccia','Sei sul verde. Anche una tessera con la goccia si può scegliere, se il colore è giusto. Tocca quella illuminata.'],
+   k:['Trabocca!','Il fiume non si sposta: la tessera si allaga subito. Così crei un ostacolo dove ti serve. Conferma.']},
+  {p:['Chiudi una Lumína','Quella segnata ha già tre lati chiusi: un fiume e due Lumíne. Chiudiamo il quarto. Tocca la tua Lumína evidenziata.'],
+   d:['Fino all\'acqua','Scivolerà fino alla tessera allagata, che la ferma. Tocca la tessera illuminata.'],
+   t:['L\'ultimo lato','Sei sul verde: tocca la tessera verde accanto alla Lumína nera.'],
+   s:['L\'ultimo lato','Il fiume va fra la tessera e la Lumína nera. Tocca la freccia gialla.'],
+   k:['Si sdraia!','Chiusa da quattro lati, la Lumína si sdraia subito e resta sdraiata fino alla fine. Conferma.']},
+  {i:[['Si riapre un\'uscita','La Lumína nera che chiudeva il lato in alto si è spostata. Quella sdraiata può di nuovo muoversi, ma resta sdraiata e conta sempre.']],
+   p:['Fermarsi sulla goccia','Vediamo che cosa succede se una Lumína si ferma su una goccia. Tocca quella evidenziata.'],
+   d:['Fermarsi sulla goccia','Tocca la tessera illuminata, quella con la goccia.'],
+   t:['Per ora niente','Se ti fermi sulla goccia non succede niente: la tessera si allagherà quando riparti. Sei sul marrone: tocca la tessera illuminata.'],
+   s:['Prepara la prossima','Questo fiume ci servirà fra poco. Tocca la freccia gialla.'],
+   k:['Prepara la prossima','Un altro lato è chiuso per la Lumína nera lì accanto. Conferma.']},
+  {i:[['Si muove da sdraiata','La Lumína nera si è spostata, ma è ancora sdraiata. Al computer ne basta un\'altra sdraiata per perdere.'],
+     ['Attento alle tue','Se chiudi una tua Lumína si sdraia, e con due sdraiate perdi. Se la stessa tessera fa sdraiare la seconda di tutti e due, vince chi ha mosso.']],
+   p:['La mossa finale','Alla Lumína nera segnata manca solo il lato in alto. Riparti dalla goccia: tocca la tua Lumína.'],
+   d:['Riparti','Appena lasci la goccia, la tessera si allaga. Tocca la tessera illuminata.'],
+   t:['Chiudi il cerchio','Si è allagata alla partenza. Ora sei sul giallo: tocca la tessera gialla sopra la Lumína nera.'],
+   s:['Chiudi il cerchio','Il fiume va in basso, verso la Lumína nera. Tocca la freccia gialla.'],
+   k:['Hai vinto!','Il computer ha due Lumíne sdraiate. Conferma per finire.']}],
  prepH:'Si prepara il bosco',prep1:'Le tessere si mettono coperte e si mischiano.',prep2:'Si scoprono: dove c\'è una goccia stampata nasce un fiume.',firstCpuH:'Inizia il computer',firstCpu:'Tocca alle Lumíne nere.',firstYouH:'Inizi tu'},
 en:{name:'English',lead:'The forest is flooding. Move your white Lumíne, shift the rivers and block two of the computer\'s Lumíne before it blocks yours.',
  against:'Your opponent',levels:[['Easy','For learning: often distracted'],['Medium','Expects your reply'],['Hard','Thinks several moves ahead']],
@@ -329,8 +381,58 @@ en:{name:'English',lead:'The forest is flooding. Move your white Lumíne, shift 
  badH:'Not this one',badWater:'It is already flooded. Choose a {c} tile.',badLum:'There is a Lumína on it. Choose a free {c} tile.',badCol:'You need a {c} tile, like the one you stopped on.',
  cpuH:'Computer\'s turn',think:'Thinking…',cpuMove:'It moves a Lumína.',cpuTile:'It chooses a {c} tile.',cpuNone:'The computer had no tile to choose.',cpuBrim:'It flooded a {c} tile.',cpuPut:'It placed a river on a {c} tile.',cpuShift:'It moved the river on a {c} tile.',cpuYours:'One of your Lumíne is blocked and lies down.',cpuOwn:'It blocked one of its own Lumíne.',yourTurn:'Your turn: choose a white Lumína.',
  wonH:'You win!',won:'Two black Lumíne are lying down.',lostH:'The computer wins',lost:'Two of your Lumíne are lying down.',tally:'{lv} level: {a} won, {b} lost.',again:'Play again',change:'Change difficulty',look:'Look at the board',
+ tutName:'Tutorial',tutDesc:'Never played? Start here: I\'ll guide you move by move',next:'Next',quit:'Exit',
+ tutWon:'Tutorial complete!',tutEnd:'Now you know all the rules. Try a real game on Easy.',tutPlay:'Play on Easy',tutAgain:'Repeat the tutorial',
+ deal:[['The board','25 tiles, laid water side up. The ones with a small circle and the ones without alternate, like a chessboard.'],
+  ['The rivers','All the tiles are flipped. Where you see a printed droplet, there is already a river on the side it points to.'],
+  ['The Lumíne','They start on the runes: you have the three white ones, the computer has the three black ones.'],
+  ['The goal','A Lumína closed in on all four sides lies down. You win as soon as the computer has two lying down.']],
+ turns:[
+  {p:['Your turn','Every turn has two parts: move a Lumína, then choose a tile. Tap the highlighted Lumína.'],
+   d:['1. Move','She goes up, down, left or right, never diagonally, and glides until she meets an obstacle. Tap the glowing tile.'],
+   t:['2. Choose a tile','A river stopped her. Now look at the colour: you are on green, so choose a free green tile. Tap the glowing one.'],
+   s:['Place a river','This tile has no river, so you place one on whichever side you like. Tap the yellow arrow.'],
+   k:['End of the turn','The river blocks the way for everyone, in both directions. Press Confirm.']},
+  {p:['The board has no edges','Whoever leaves from one side comes back in from the opposite side. Tap the highlighted Lumína.'],
+   d:['Out and back in','She will leave on the left and come back in on the right. Tap the glowing tile.'],
+   t:['Lumíne are obstacles','She stopped next to another Lumína: they are all obstacles, even your own. You are on brown: tap the glowing brown tile.'],
+   s:['Move a river','This tile already has a river, so you move it to another side. Tap the yellow arrow.'],
+   k:['The droplet token','A droplet token comes with the river: from now on that river can\'t be moved again. Confirm.']},
+  {p:['The droplet is a warning','When a Lumína crosses a tile with a droplet token, the river floods. Let\'s try: tap the highlighted Lumína.'],
+   d:['Cross the droplet','Tap the glowing tile: the Lumína will pass over the droplet.'],
+   t:['Flooded tile','Now it is water: an obstacle for everyone, until the end. The Lumína stopped before a river, because it was on the side she would enter from. Tap the glowing tile.'],
+   s:['Place the river','You are on brown and the tile is brown. Tap the yellow arrow.'],
+   k:['Tiles you can\'t choose','You can never choose a flooded tile, or one with a Lumína on it. Confirm.']},
+  {p:['The computer does it too','It moved a river and added a droplet on the marked tile. Now a special case: tap the highlighted Lumína.'],
+   d:['A free loop','There is no obstacle all the way around this column, so she stops wherever you like. Stop her on the glowing tile.'],
+   t:['Choose the droplet','You are on green. A tile with a droplet can be chosen too, if the colour is right. Tap the glowing one.'],
+   k:['It floods!','The river doesn\'t move: the tile floods at once. This way you create an obstacle where you need it. Confirm.']},
+  {p:['Block a Lumína','The marked one already has three sides closed: a river and two Lumíne. Let\'s close the fourth. Tap your highlighted Lumína.'],
+   d:['Up to the water','She will glide to the flooded tile, which stops her. Tap the glowing tile.'],
+   t:['The last side','You are on green: tap the green tile next to the black Lumína.'],
+   s:['The last side','The river goes between the tile and the black Lumína. Tap the yellow arrow.'],
+   k:['She lies down!','Closed in on four sides, the Lumína lies down at once and stays down until the end. Confirm.']},
+  {i:[['A way out opens','The black Lumína that closed the top side has moved away. The one lying down can move again, but she stays down and always counts.']],
+   p:['Stopping on a droplet','Let\'s see what happens when a Lumína stops on a droplet. Tap the highlighted one.'],
+   d:['Stopping on a droplet','Tap the glowing tile, the one with the droplet.'],
+   t:['Nothing, for now','If you stop on a droplet nothing happens: the tile will flood when you leave. You are on brown: tap the glowing tile.'],
+   s:['Prepare the next one','We will need this river soon. Tap the yellow arrow.'],
+   k:['Prepare the next one','That closes one more side for the black Lumína next to it. Confirm.']},
+  {i:[['Moving while down','The black Lumína has moved, but she is still lying down. One more down and the computer loses.'],
+     ['Mind your own','Block your own Lumína and she lies down too: with two down you lose. If one tile brings down the second of both players, whoever moved wins.']],
+   p:['The final move','The marked black Lumína only has her top side open. Leave the droplet: tap your Lumína.'],
+   d:['Leave the droplet','As soon as you leave, the tile floods. Tap the glowing tile.'],
+   t:['Close the circle','It flooded when you left. Now you are on yellow: tap the yellow tile above the black Lumína.'],
+   s:['Close the circle','The river goes at the bottom, towards the black Lumína. Tap the yellow arrow.'],
+   k:['You win!','The computer has two Lumíne lying down. Confirm to finish.']}],
  prepH:'Setting up the forest',prep1:'The tiles are shuffled and laid face down.',prep2:'Now they are flipped: every printed droplet gets a river.',firstCpuH:'The computer goes first',firstCpu:'Black Lumíne to move.',firstYouH:'You go first'}
 };
+
+/* ---------- PARTITA DEL TUTORIAL: una partita vera, mosse alternate bianco e nero (trovata con cerca.mjs) ---------- */
+const TUT={s:{"color":[1,2,2,1,2,0,1,0,2,1,0,2,1,1,0,0,0,0,2,2,2,1,1,2,0],"river":[-1,2,-1,0,-1,3,-1,1,-1,1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,-1],"pos":[11,21,15,19,13,17],"mark":["-","goccia2","-","goccia0","-","goccia3","-","goccia1","-","goccia1","-","bianca","-","nera","-","bianca","-","nera","-","nera","-","bianca","-","goccia1","-"]},
+ x:[[1,1,2,18,3],[5,0,2,10,2],[0,3,2,10,1],[5,2,1,0,2],[2,0,2,17,2],[3,3,1,1,3],[0,0,2,1,-1],[5,2,1,15,3],[0,3,2,19,3],[4,1,1,7,2],[0,2,1,16,1],[3,0,3,13,1],[0,1,2,12,2]],
+ /* tessere segnate in azzurro: per turno, durante le spiegazioni (i) e nei passi p, d, t, s, k */
+ mark:{0:{t:[23]},1:{t:[13]},2:{t:[10]},3:{p:[1]},4:{p:[18],t:[18],s:[18]},5:{i0:[18,13],t:[7]},6:{i0:[3],p:[17],t:[17],s:[17]}}};
 
 </script>
 <script>
@@ -433,7 +535,7 @@ const wait=ms=>new Promise(ok=>setTimeout(ok,calm?Math.min(ms,250):ms));
 const img=(k,cls='')=>`<img class="${cls}" src="${IMG[k]}" alt="" draggable="false">`;
 
 /* ---------- memoria: preferenze, vittorie, partita in corso ---------- */
-let mem={lev:1,first:'r',tally:{},game:null};
+let mem={lev:0,first:'r',tally:{},game:null};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)mem={...mem,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
 
@@ -495,24 +597,26 @@ function draw(anim=true){
   if(stage==='pawn')for(let p=0;p<3;p++)if(M.exits(s,p))mine.add(s.pos[p]);
   if(stage==='move'){sel=s.pos[turn.p];M.moves(s,turn.p).forEach(m=>can.add(m.to))}
   if(stage==='tile'){targets().forEach(t=>can.add(t));sel=turn.t;can.delete(sel)}
+  const X=tut&&['pawn','move','tile'].includes(stage)&&expect();if(X){const keep=(q,t)=>{const h=q.has(t);q.clear();if(h)q.add(t)};keep(mine,X.from);keep(can,stage==='move'?X.to:X.t)}
   for(let p=0;p<6;p++){const t=s.pos[p],r=t/5|0,up=t-5;put(p,t%5,r);lie(p,s.down[p]);
-    pw[p].classList.toggle('mine',mine.has(t)||stage==='move'&&p<3&&p!==turn.p&&M.exits(s,p)>0&&!can.has(up));pw[p].classList.toggle('up',!!turn&&stage==='move'&&turn.p===p);
+    pw[p].classList.toggle('mine',mine.has(t)||!tut&&stage==='move'&&p<3&&p!==turn.p&&M.exits(s,p)>0&&!can.has(up));pw[p].classList.toggle('up',!!turn&&stage==='move'&&turn.p===p);
     pw[p].classList.toggle('thin',can.has(up)||stage==='tile'&&sel===up&&sel>=0)}
-  bt.forEach((b,t)=>{const p=M.at(s,t),w=s.water[t];b.className='hit'+(can.has(t)?' can':'')+(mine.has(t)?' mine':'')+(sel===t?' sel':'')+(last===t&&(stage==='pawn'||stage==='over')?' last':'');
+  bt.forEach((b,t)=>{const p=M.at(s,t),w=s.water[t];b.className='hit'+(can.has(t)?' can':'')+(mine.has(t)?' mine':'')+(sel===t?' sel':'')+(last===t&&!tut&&(stage==='pawn'||stage==='over')?' last':'')+(tut&&tut.mark.includes(t)&&!can.has(t)&&!mine.has(t)&&sel!==t?' mark':'');
     b.setAttribute('aria-label',T_('cell',{r:(t/5|0)+1,k:t%5+1})+[...(w===2?[T_('flooded')]:[L.cols[s.color[t]],s.river[t]<0?T_('noRiver'):T_('river',{s:s.river[t]}),...(w?[T_('token')]:[])]),...(p<0?[]:[T_(p<3?'lumW':'lumB'),...(s.down[p]?[T_('lying')]:[])]),...(can.has(t)||mine.has(t)?[T_('can')]:[])].join(', '));
     b.tabIndex=can.has(t)||mine.has(t)||sel===t?0:-1});
   sides(s);
   [0,1].forEach(w=>{const n=M.fallen(s,w);$('w'+w).className=(stage==='ai'?1:0)===w&&stage!=='over'&&stage!=='deal'?'on':'';
-    $('w'+w).innerHTML=img(w?`P_${2+lev}`:'P_0')+`<span><b>${w?L.levels[lev-1][0]:L.you}</b>${T_('down',{n})}<span class="pips"><i class="${n>0?'x':''}"></i><i class="${n>1?'x':''}"></i></span></span>`});
-  $('undo').disabled=!['move','tile'].includes(stage);$('ok').disabled=!ready()}
+    $('w'+w).innerHTML=img(w?foeImg():'P_0')+`<span><b>${w?tut?L.cpu:L.levels[lev-1][0]:L.you}</b>${T_('down',{n})}<span class="pips"><i class="${n>0?'x':''}"></i><i class="${n>1?'x':''}"></i></span></span>`});
+  $('undo').disabled=!tut&&!['move','tile'].includes(stage);$('ok').disabled=!ready()&&!(tut&&tut.go)}
 
 /* frecce attorno alla tessera scelta: su quale lato va il fiume */
 function sides(){field.querySelectorAll('.side').forEach(e=>e.remove());if(stage!=='tile'||turn.t<0)return;const q=moved(),t=turn.t;if(q.water[t]===1)return;
   for(let d=0;d<4;d++){if(d===q.river[t])continue;const b=document.createElement('button');b.className='side'+(turn.side===d?' on':'');b.dataset.d=d;b.setAttribute('aria-label',T_('river',{s:d}));
     b.style.left=`clamp(9px,${((t%5+.5)*3.52+DX[d]*1.6).toFixed(2)}*var(--u) + ${DX[d]*13}px,17.6*var(--u) - 9px)`;b.style.top=`calc(${((t/5|0)+.5)*2.616-.24+DY[d]*1.2}*var(--u) + ${DY[d]*13}px)`;
-    b.innerHTML=`<svg viewBox="0 0 20 20" style="transform:rotate(${d*90}deg)"><path d="M4 12l6-6 6 6"/></svg>`;b.onclick=()=>{turn.side=d;draw();guide()};field.append(b)}}
+    b.innerHTML=`<svg viewBox="0 0 20 20" style="transform:rotate(${d*90}deg)"><path d="M4 12l6-6 6 6"/></svg>`;if(tut){const X=expect();b.disabled=d!==X.side;b.className='side'+(d===X.side&&turn.side!==d?' go':turn.side===d?' on':'')}b.onclick=()=>{turn.side=d;draw();guide()};field.append(b)}}
 
 function guide(){
+  if(tut)return lesson();
   if(stage==='pawn')return say(T_('moveH'),T_('pick'));
   if(stage==='move')return say(T_('moveH'),T_('dest'));
   if(stage!=='tile')return;
@@ -527,6 +631,7 @@ function guide(){
   say(H,t<0?T_('tile',{c}):T_(q.river[t]<0?'put':'shift'))}
 
 function tap(t){
+  if(tut)return tutTap(t);
   if(!['pawn','move','tile'].includes(stage))return;const s=view(),p=M.at(s,t);
   if(stage!=='tile'&&p>=0&&p<3){if(!M.exits(s,p))return say(T_('shutH'),T_('shut'));
     if(stage==='move'&&turn.p===p)return reset();turn={p,m:null,t:-1,side:-1};stage='move';draw();return guide()}
@@ -548,42 +653,71 @@ async function walk(m){const g=G,p=m.p,down=S.down[p],w=[...S.water],e=pw[p];let
     if(out){await tween(170,a=>{put(p,c+x*a*.6,r+y*a*.6,hop(a/2));e.style.opacity=1-a});if(g!==G)return;const C=n%5,R=n/5|0;await tween(170,a=>{put(p,C-x*(1-a)*.6,R-y*(1-a)*.6,hop(.5+a/2));e.style.opacity=a});e.style.opacity=''}
     else await tween(230,a=>put(p,c+x*a,r+y*a,hop(a)));t=n}
   if(g===G&&!down){face(p,`C_${p}_2`)}}
-async function go(m){const g=G;stage='walk';bt.forEach(b=>b.className='hit');pw.forEach(e=>e.classList.remove('mine','up','thin'));$('undo').disabled=true;say(T_('moveH'),T_('moving'));await walk(m);if(g!==G)return;turn.m=m;stage='tile';draw();guide()}
+async function go(m){const g=G;stage='walk';bt.forEach(b=>b.className='hit');pw.forEach(e=>e.classList.remove('mine','up','thin'));$('undo').disabled=!tut;if(!tut)say(T_('moveH'),T_('moving'));await walk(m);if(g!==G)return;turn.m=m;stage='tile';draw();guide()}
 
-function commit(m){const before=S.down,mark=S.mark,r=M.play(S,m);S=r.s;S.mark=mark;turn=null;mem.game=r.w<0?{s:S,lev}:null;mem.turns=(mem.turns||0)+1;
+function commit(m){const before=S.down,mark=S.mark,r=M.play(S,m);S=r.s;S.mark=mark;turn=null;if(tut)return{w:r.w};mem.game=r.w<0?{s:S,lev}:null;mem.turns=(mem.turns||0)+1;
   if(r.w>=0){const a=mem.tally[lev]=mem.tally[lev]||[0,0];a[r.w]++}save();
   return{w:r.w,own:[0,1,2].filter(p=>S.down[p]&&!before[p]).length,foe:[3,4,5].filter(p=>S.down[p]&&!before[p]).length}}
-$('ok').onclick=()=>{if(!ready())return;last=-1;const r=commit({...turn.m,t:turn.t,side:turn.side});if(r.w>=0)return finish(r.w);cpu()};
-$('undo').onclick=()=>{if(['move','tile'].includes(stage))reset()};
+$('ok').onclick=()=>{if(tut&&tut.go){const f=tut.go;tut.go=null;$('ok').disabled=true;return f()}if(!ready())return;if(tut)tut.mark=[];last=-1;const r=commit({...turn.m,t:turn.t,side:turn.side});if(r.w>=0)return finish(r.w);cpu()};
+$('undo').onclick=()=>{if(tut)return show(false);if(['move','tile'].includes(stage))reset()};
 
 async function cpu(){const g=G;stage='ai';draw();say(T_('cpuH'),T_('think'));
-  const[m]=await Promise.all([think({color:S.color,river:S.river,water:S.water,pos:S.pos,down:S.down,player:1},lev),wait(750)]);if(g!==G)return;
+  const[m]=await Promise.all([tut?tut.reply():think({color:S.color,river:S.river,water:S.water,pos:S.pos,down:S.down,player:1},lev),wait(750)]);if(g!==G)return;
   const full=M.moves(S,m.p).find(x=>x.dir===m.dir&&x.steps===m.steps);pw[m.p].classList.add('up');say(T_('cpuH'),T_('cpuMove'));await wait(450);if(g!==G)return;pw[m.p].classList.remove('up');
   await walk(full);if(g!==G)return;turn={p:m.p,m:full,t:-1,side:-1};
   let what=T_('cpuNone');
   if(m.t>=0){const q=moved(),c=S.color[m.t];what=T_(q.water[m.t]===1?'cpuBrim':q.river[m.t]<0?'cpuPut':'cpuShift',{c});
     bt[m.t].classList.add('sel');say(T_('cpuH'),T_('cpuTile',{c}));await wait(550);if(g!==G)return;turn.t=m.t;turn.side=m.side;tiles(view());await wait(500);if(g!==G)return}
   last=m.t;const r=commit({...full,t:m.t,side:m.side});if(r.w>=0)return finish(r.w);
+  if(tut){draw();say(T_('cpuH'),what);await wait(1300);if(g===G)tutTurn();return}
   stage='pawn';draw();say(T_('moveH'),[what,...(r.own?[T_('cpuYours')]:r.foe?[T_('cpuOwn')]:[]),T_('yourTurn')].join(' '))}
 
 async function finish(w){const g=G;stage='over';draw();say(T_(w===me?'wonH':'lostH'),T_(w===me?'won':'lost'));await wait(1500);if(g!==G)return;
-  const a=mem.tally[lev]||[0,0];$('ei').src=IMG[w===me?'P_0':`P_${2+lev}`];$('et').textContent=T_(w===me?'wonH':'lostH');
+  if(tut){mem.lev=1;save();$('l-1').checked=true;tune();$('ei').src=IMG.P_0;$('et').textContent=T_('tutWon');$('ep').textContent=T_('tutEnd');buttons(true);return $('end').showModal()}
+  buttons(false);  const a=mem.tally[lev]||[0,0];$('ei').src=IMG[w===me?'P_0':foeImg()];$('et').textContent=T_(w===me?'wonH':'lostH');
   $('ep').textContent=T_(w===me?'won':'lost')+' '+T_('tally',{lv:L.levels[lev-1][0],a:a[0],b:a[1]});$('end').showModal()}
 
+/* ---------- tutorial: la partita TUT, con le mosse già decise e un testo per ogni passo ---------- */
+let tut=null;const foeImg=()=>`P_${tut?3:2+lev}`;
+const total=()=>L.deal.length+L.turns.reduce((n,t)=>n+(t.i||[]).length+['p','d','t','s','k'].filter(k=>t[k]).length,0);
+const script=i=>{const[p,dir,steps,t,side]=TUT.x[i];return{p,dir,steps,t,side}};
+const expect=()=>{const x=script(tut.i*2),from=S.pos[x.p],m=M.moves(S,x.p).find(m=>m.dir===x.dir&&m.steps===x.steps);return{...x,m,from:turn&&turn.m?-1:from,to:m&&m.to}};
+/* scrive il passo in cui si trova il giocatore; k distingue i passi già contati */
+function lesson(){const q=L.turns[tut.i],k=stage==='pawn'?'p':stage==='move'?'d':ready()?'k':turn.t<0?'t':'s';if(!q[k])return;
+  if(tut.k!==k){tut.k=k;tut.done++;tut.mark=(TUT.mark[tut.i]||{})[k]||[];draw()}step(q[k])}
+function step([h,p]){say(h,p);$('bar').style.width=Math.min(100,100*tut.done/total())+'%'}
+/* spiegazione: si va avanti con il pulsante */
+const info=(q,mark=[])=>new Promise(ok=>{tut.mark=mark;tut.done++;tut.go=()=>{$('ok').textContent=T_('ok');ok()};step(q);draw(false);$('ok').textContent=T_('next')});
+async function tutTurn(){const g=G;tut.i++;tut.k='';stage='info';draw();const q=L.turns[tut.i];
+  for(let n=0;n<(q.i||[]).length;n++){await info(q.i[n],(TUT.mark[tut.i]||{})['i'+n]);if(g!==G)return}
+  stage='pawn';tut.mark=[];draw();guide()}
+function tutTap(t){if(!['pawn','move','tile'].includes(stage))return;const X=expect();
+  if(stage==='pawn'&&t===X.from){turn={p:X.p,m:null,t:-1,side:-1};stage='move';draw();return guide()}
+  if(stage==='move'&&t===X.to){tut.mark=[];return go(X.m)}
+  if(stage==='tile'&&t===X.t){if(turn.t!==t){turn.t=t;draw();guide()}return}
+  const e=document.querySelector('.msg');e.classList.remove('no');void e.offsetWidth;e.classList.add('no')}
+/* pulsanti della finestra finale */
+function buttons(on){$('again').textContent=T_(on?'tutPlay':'again');$('menu').textContent=T_(on?'menu':'change');$('look').textContent=T_(on?'tutAgain':'look')}
+
 /* ---------- inizio ---------- */
-function show(game){$('home').hidden=game;$('game').hidden=!game;if(game)fit();else{G++;if($('end').open)$('end').close();$('resume').hidden=!mem.game}scrollTo(0,0)}
+function show(game){$('home').hidden=game;$('game').hidden=!game;if(game)fit();else{G++;setTut(null);if($('end').open)$('end').close();$('resume').hidden=!mem.game}scrollTo(0,0)}
+function setTut(o){tut=o;document.body.classList.toggle('tut',!!o);$('bar').hidden=!o;$('bar').style.width=0;$('undo').textContent=T_(o?'quit':'undo');$('ok').textContent=T_('ok')}
 async function start(){
-  const g=++G;lev=mem.lev;do S=M.deal();while([0,1,2,3,4,5].some(p=>!M.exits(S,p)));S.player=mem.first==='r'?Math.random()*2|0:+mem.first;turn=null;last=-1;stage='deal';mem.game={s:S,lev};save();show(true);build(S);draw(false);
+  const g=++G;lev=mem.lev;turn=null;last=-1;stage='deal';
+  if(!lev){setTut({i:-1,k:'',done:0,mark:[],go:null,reply:()=>script(tut.i*2+1)});S={...M.copy({...TUT.s,water:Array(25).fill(0),down:[0,0,0,0,0,0],player:0}),mark:TUT.s.mark}}
+  else{setTut(null);do S=M.deal();while([0,1,2,3,4,5].some(p=>!M.exits(S,p)));S.player=mem.first==='r'?Math.random()*2|0:+mem.first;mem.game={s:S,lev};save()}
+  show(true);build(S);draw(false);
   say(T_('prepH'),T_('prep1'));
   pw.forEach(e=>e.style.visibility='hidden');[...rv,...tk].forEach(e=>e&&(e.style.visibility='hidden'));
-  tl.forEach((e,t)=>{e.classList.add('wet','drop');e.style.animationDelay=t*28+'ms';e.style.animationFillMode='backwards'});await wait(1300);if(g!==G)return;
+  tl.forEach((e,t)=>{e.classList.add('wet','drop');e.style.animationDelay=t*28+'ms';e.style.animationFillMode='backwards'});await wait(1300);if(g!==G)return;if(tut){const q=info(L.deal[0]);tl.forEach(e=>{e.classList.remove('dry');e.classList.add('wet')});await q;if(g!==G)return}
   say(T_('prepH'),T_('prep2'));
   tl.forEach((e,t)=>{e.classList.remove('drop');e.style.animationDelay=(t%5+(t/5|0))*45+'ms';e.classList.remove('wet');e.classList.add('dry','flip')});await wait(950);if(g!==G)return;
   tl.forEach(e=>{e.classList.remove('flip');e.style.cssText=e.style.cssText.replace(/animation[^;]*;/g,'')});
-  rv.forEach(e=>{if(e){e.style.visibility='';e.classList.add('drop')}});await wait(350);if(g!==G)return;
+  rv.forEach(e=>{if(e){e.style.visibility='';e.classList.add('drop')}});await wait(350);if(g!==G)return;if(tut){await info(L.deal[1],S.river.map((d,t)=>d<0?-1:t));if(g!==G)return;tut.mark=[];draw(false)}
   pw.forEach((e,p)=>{e.style.visibility='';e.style.animationDelay=p*70+'ms';e.classList.add('drop')});await wait(1000);if(g!==G)return;pw.forEach(e=>{e.classList.remove('drop');e.style.animationDelay=''});
+  if(tut){await info(L.deal[2],S.pos.slice(0,3));if(g!==G)return;await info(L.deal[3]);if(g===G)tutTurn();return}
   if(S.player){say(T_('firstCpuH'),T_('firstCpu'));await wait(700);if(g===G)cpu()}else{stage='pawn';draw();say(T_('firstYouH'),T_('pick'))}}
-function resume(){G++;lev=mem.game.lev;S=mem.game.s;turn=null;last=-1;stage='pawn';show(true);build(S);if(S.player){draw(false);cpu()}else{draw(false);guide()}}
+function resume(){G++;setTut(null);lev=mem.game.lev;S=mem.game.s;turn=null;last=-1;stage='pawn';show(true);build(S);if(S.player){draw(false);cpu()}else{draw(false);guide()}}
 
 /* misura: il campo riempie lo spazio che resta */
 function fit(){if($('game').hidden)return;const W=document.documentElement.clientWidth,H=innerHeight,tall=matchMedia('(max-aspect-ratio:11/10)').matches;let u;
@@ -593,14 +727,15 @@ function fit(){if($('game').hidden)return;const W=document.documentElement.clien
 addEventListener('resize',fit);
 
 /* ---------- pagina iniziale ---------- */
-$('levels').innerHTML=[1,2,3].map(l=>`<label><input type="radio" name="lev" id="l-${l}" value="${l}">${img('P_'+(2+l))}<b></b><small></small></label>`).join('');
+$('levels').innerHTML=`<label class="wide"><input type="radio" name="lev" id="l-0" value="0"><span class="three">${img('P_0')+img('P_1')+img('P_2')}</span><b></b><small></small></label>`+[1,2,3].map(l=>`<label><input type="radio" name="lev" id="l-${l}" value="${l}">${img('P_'+(2+l))}<b></b><small></small></label>`).join('');
 $('l-'+mem.lev).checked=true;$('f-'+mem.first).checked=true;
-$('setup').onchange=()=>{mem.lev=+document.querySelector('[name=lev]:checked').value;mem.first=document.querySelector('[name=first]:checked').value;save()};
+const tune=()=>{$('whoF').disabled=$('l-0').checked};tune();
+$('setup').onchange=()=>{tune();mem.lev=+document.querySelector('[name=lev]:checked').value;mem.first=document.querySelector('[name=first]:checked').value;save()};
 $('setup').onsubmit=e=>{e.preventDefault();start()};
 $('resume').onclick=resume;$('resume').hidden=!mem.game;
 $('exit').onclick=()=>show(false);$('menu').onclick=()=>show(false);
-$('again').onclick=()=>{$('end').close();start()};$('look').onclick=()=>$('end').close();
-$('end').addEventListener('close',()=>{if(stage==='over')say($('mh').textContent,$('mp').textContent,[[T_('again'),start],[T_('menu'),()=>show(false)]])});
+$('again').onclick=()=>{$('end').close();start()};$('look').onclick=()=>{$('end').close();if(tut){mem.lev=0;start()}};
+$('end').addEventListener('close',()=>{if(stage==='over'&&!tut)say($('mh').textContent,$('mp').textContent,[[T_('again'),start],[T_('menu'),()=>show(false)]])});
 
 const v='verde',m='marrone',g='gialla',T=(c,o)=>({c,...o});
 const HERO=[[T(v),T(m,{m:'nera'}),T(g),T(v,{m:'goccia2',v:2}),T(m)],[T(g,{m:'goccia1',v:1}),T(m),T(v,{m:'bianca'}),T(g),T(g,{m:'nera'})],[T(g),T(v,{m:'goccia0',v:0}),T(v,{v:1}),T(m,{m:'goccia3',v:3}),T(v)],[T(m,{m:'nera'}),T(v),T(g,{v:0,g:2}),T(v,{w:1}),T(g,{m:'goccia0',v:0})],[T(m),T(g,{m:'bianca'}),T(v),T(m,{m:'goccia1',v:1}),T(g)]];
@@ -623,7 +758,7 @@ document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>{$('rules').s
 function speak(k){L=TESTI[k];mem.lang=k;save();document.documentElement.lang=k;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T_(e.dataset.t));document.querySelectorAll('[data-l]').forEach(e=>{e.title=T_(e.dataset.l);e.setAttribute('aria-label',e.title)});
   $('intro').innerHTML=L.intro;$('toLang').textContent=Object.values(TESTI).map(x=>x.name).join(' / ');$('toLang').setAttribute('aria-label',`${T_('lang')} (${L.name})`);
-  [...$('levels').children].forEach((e,i)=>{e.querySelector('b').textContent=L.levels[i][0];e.querySelector('small').textContent=L.levels[i][1]});
+  [...$('levels').children].forEach((e,i)=>{e.querySelector('b').textContent=i?L.levels[i-1][0]:L.tutName;e.querySelector('small').textContent=i?L.levels[i-1][1]:L.tutDesc});
   [...$('steps').children].forEach((e,i)=>{e.querySelector('h3').textContent=L.steps[i][0];e.querySelector('p').textContent=L.steps[i][1]})}
 const askLang=on=>{$('lang').hidden=!on;$('home').hidden=on;scrollTo(0,0)};
 $('trio').innerHTML=[0,1,2].map(i=>img('P_'+i)).join('');
