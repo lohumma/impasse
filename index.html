@@ -125,9 +125,20 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 dialog{border:0;border-radius:16px;padding:22px;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#f3f4ec;color:inherit;overscroll-behavior:contain}
 dialog::backdrop{background:#1e2a2ab8}
 dialog h2{font-size:44px;margin-bottom:6px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin:18px 0}
-.steps h3{font-size:27px;margin:6px 0 4px;color:var(--red)}.steps p{margin:0}
-.steps section{display:flex;flex-direction:column;justify-content:flex-end}.steps section>div+div{flex:1}
+#rules{width:min(860px,calc(100vw - 24px));position:fixed;line-height:1.5}
+#index{position:sticky;top:-22px;z-index:6;display:flex;gap:6px;overflow-x:auto;margin:0 -22px;padding:10px 22px;background:#f3f4ec;scrollbar-width:none}#index::-webkit-scrollbar{display:none}
+#index .btn{flex:none;min-height:40px;padding:6px 13px;font-size:14px}#index .on{background:var(--ink);color:#fff}
+#book section{padding:14px 0 10px;border-top:1px solid #2f2a2826}#book section:first-child{border:0}
+#book h3{font-size:32px;margin:4px 0 6px;color:var(--red)}#book p,#book ul,#book ol,#book dl{margin:8px 0}#book ul,#book ol{padding-left:22px}#book li{margin:4px 0}
+#book dt{font-weight:700;margin-top:10px}#book dd{margin:2px 0 0}
+#book .key{background:var(--yel);padding:12px 14px;border-radius:10px}#book .note{background:#fff;padding:12px 14px;border-radius:10px;border-left:5px solid var(--blu)}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--m)),1fr));gap:16px;margin:26px 0 14px}
+.fig.to{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0 10px;max-width:640px}.fig.to figure{display:contents}.fig.to .scene,.fig.to i{grid-row:1}.fig.to figcaption{grid-row:2;align-self:start}.fig.to figure:first-child figcaption{grid-column:1}.fig.to figure:last-child figcaption{grid-column:3}.fig.to i{width:0;border:9px solid transparent;border-left:13px solid var(--red);border-right:0}
+.fig figure{margin:0}.fig figcaption{font-size:14px;line-height:1.35;margin-top:5px;text-align:center}
+.fig:has(>figure:only-child){max-width:600px;margin-inline:auto}
+.signs{position:absolute;left:0;top:0;width:100%;height:calc(var(--rows)*2.616*var(--u));overflow:visible;pointer-events:none;fill:none}
+.act{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center;margin:8px 0}.act .fig{margin:0}
+@media(max-width:560px){.act{grid-template-columns:130px 1fr;gap:12px}#book h3{font-size:28px}}
 .close{position:sticky;z-index:5;bottom:-22px;margin:0 -22px -22px;padding:12px 22px;background:#f3f4ec}.close .btn{width:100%}
 #end{width:min(430px,calc(100vw - 24px));text-align:center}
 #end img{height:min(210px,30dvh);margin:0 auto 8px;display:block}
@@ -196,8 +207,8 @@ dialog h2{font-size:44px;margin-bottom:6px}
 
 <dialog id="rules" aria-labelledby="rt">
   <h2 id="rt" data-t="how"></h2>
-  <p style="margin:0" id="intro"></p>
-  <div class="steps" id="steps"></div>
+  <nav id="index" data-l="index"></nav>
+  <div id="book"></div>
   <div class="close"><button class="btn main" id="closeRules" data-t="got"></button></div>
 </dialog>
 <dialog id="end" aria-labelledby="et">
@@ -297,14 +308,8 @@ function Motore(){
 const TESTI={
 it:{name:'Italiano',lead:'Il bosco si allaga. Muovi le tue Lumíne bianche, sposta i fiumi e chiudi due Lumíne del computer prima che lui chiuda le tue.',
  against:'Contro chi giochi',levels:[['Facile','Per imparare: si distrae spesso'],['Medio','Prevede la tua risposta'],['Difficile','Ragiona più mosse avanti']],
- who:'Chi inizia',lot:'A sorte',you:'Tu',cpu:'Computer',play:'Gioca',resume:'Riprendi la partita',how:'Come si gioca',lang:'Cambia lingua',menu:'Menù',undo:'Annulla',ok:'Conferma',down:'Sdraiate {n}/2',
- intro:'Tu hai le tre Lumíne bianche, il computer le tre nere. Chi resta con <b>due Lumíne sdraiate</b> perde. In ogni turno fai due cose: muovi, poi scegli una tessera.',got:'Ho capito',
- steps:[['1. Muovi','Una Lumína scivola in linea retta fino al primo ostacolo: un fiume, dell\'acqua o un\'altra Lumína. Chi esce da un bordo rientra dal lato opposto. Se sul giro non c\'è nessun ostacolo, si ferma dove vuoi.'],
-  ['2. Metti un fiume','Scegli una tessera libera dello stesso colore di quella su cui sei arrivato. Se non ha un fiume, ne metti uno sul lato che preferisci.'],
-  ['Oppure sposta il fiume','Se la tessera ha già un fiume, spostalo su un altro lato e aggiungi un segnalino goccia: quel fiume non si sposta più.'],
-  ['Il fiume straripa','Quando una Lumína attraversa una tessera con il segnalino, o ne riparte, la tessera diventa acqua. Puoi anche sceglierla tu dopo il movimento: trabocca subito.'],
-  ['Chiudi le Lumíne','Una Lumína chiusa da tutti e quattro i lati si sdraia, e resta sdraiata fino alla fine. Se si riapre un\'uscita può muoversi, ma conta lo stesso.'],
-  ['Due sdraiate e hai vinto','Perde subito chi ha due Lumíne sdraiate, anche se le ha chiuse da solo. Se la stessa tessera fa sdraiare la seconda di tutti e due, vince chi ha mosso.']],
+ who:'Chi inizia',lot:'A sorte',you:'Tu',cpu:'Computer',play:'Gioca',resume:'Riprendi la partita',index:'Capitoli',how:'Come si gioca',lang:'Cambia lingua',menu:'Menù',undo:'Annulla',ok:'Conferma',down:'Sdraiate {n}/2',
+ got:'Ho capito',
  cols:['marrone','gialla','verde'],sides:['in alto','a destra','in basso','a sinistra'],cell:'Riga {r}, colonna {k}: ',flooded:'allagata',noRiver:'senza fiume',river:'fiume {s}',token:'con segnalino',lumW:'Lumína bianca',lumB:'Lumína nera',lying:'sdraiata',can:'si può scegliere',
  moveH:'1. Muovi',pick:'Tocca una delle tue Lumíne bianche.',dest:'Tocca una tessera illuminata: la Lumína scivola dritta fino al primo ostacolo.',moving:'La Lumína si muove.',
  tileH:'2. Scegli una tessera',tile:'Sei su una tessera {c}: tocca una tessera {c} illuminata.',put:'Su quale lato metti il fiume? Tocca una freccia.',shift:'Su quale lato sposti il fiume? Tocca una freccia.',
@@ -364,14 +369,8 @@ it:{name:'Italiano',lead:'Il bosco si allaga. Muovi le tue Lumíne bianche, spos
  prepH:'Si prepara il bosco',prep1:'Le tessere si mettono coperte e si mischiano.',prep2:'Si scoprono: dove c\'è una goccia stampata nasce un fiume.',firstCpuH:'Inizia il computer',firstCpu:'Tocca alle Lumíne nere.',firstYouH:'Inizi tu'},
 en:{name:'English',lead:'The forest is flooding. Move your white Lumíne, shift the rivers and block two of the computer\'s Lumíne before it blocks yours.',
  against:'Your opponent',levels:[['Easy','For learning: often distracted'],['Medium','Expects your reply'],['Hard','Thinks several moves ahead']],
- who:'Who goes first',lot:'Draw lots',you:'You',cpu:'Computer',play:'Play',resume:'Resume game',how:'How to play',lang:'Change language',menu:'Menu',undo:'Undo',ok:'Confirm',down:'Down {n}/2',
- intro:'You have the three white Lumíne, the computer has the three black ones. Whoever ends up with <b>two Lumíne lying down</b> loses. On every turn you do two things: move, then choose a tile.',got:'Got it',
- steps:[['1. Move','A Lumína glides in a straight line until she meets an obstacle: a river, water or another Lumína. If she leaves from one edge, she comes back in from the opposite side. If there is no obstacle all the way around, she stops wherever you like.'],
-  ['2. Place a river','Choose a free tile of the same colour as the one you stopped on. If it has no river, place one on whichever side you prefer.'],
-  ['Or move the river','If the tile already has a river, move it to another side and add a droplet token: that river can\'t be moved again.'],
-  ['The river floods','When a Lumína crosses a tile with a droplet token, or leaves it, the tile turns to water. You can also choose it yourself after moving: it floods at once.'],
-  ['Block the Lumíne','A Lumína closed in on all four sides lies down, and stays down until the end. If a way out opens up she can move again, but she still counts.'],
-  ['Two down and you win','Whoever has two Lumíne lying down loses at once, even if they blocked their own. If the same tile brings down the second Lumína of both players, the one who moved wins.']],
+ who:'Who goes first',lot:'Draw lots',you:'You',cpu:'Computer',play:'Play',resume:'Resume game',index:'Chapters',how:'How to play',lang:'Change language',menu:'Menu',undo:'Undo',ok:'Confirm',down:'Down {n}/2',
+ got:'Got it',
  cols:['brown','yellow','green'],sides:['at the top','on the right','at the bottom','on the left'],cell:'Row {r}, column {k}: ',flooded:'flooded',noRiver:'no river',river:'river {s}',token:'with droplet token',lumW:'white Lumína',lumB:'black Lumína',lying:'lying down',can:'can be chosen',
  moveH:'1. Move',pick:'Tap one of your white Lumíne.',dest:'Tap a glowing tile: the Lumína glides straight until she meets an obstacle.',moving:'The Lumína is moving.',
  tileH:'2. Choose a tile',tile:'You are on a {c} tile: tap a glowing {c} tile.',put:'Which side does the river go on? Tap an arrow.',shift:'Which side does the river move to? Tap an arrow.',
@@ -435,6 +434,111 @@ const TUT={s:{"color":[1,2,2,1,2,0,1,0,2,1,0,2,1,1,0,0,0,0,2,2,2,1,1,2,0],"river
  x:[[1,1,2,18,3],[5,0,2,10,2],[0,3,2,10,1],[5,2,1,0,2],[2,0,2,17,2],[3,3,1,1,3],[0,0,2,1,-1],[5,2,1,15,3],[0,3,2,19,3],[4,1,1,7,2],[0,2,1,16,1],[3,0,3,13,1],[0,1,2,12,2]],
  /* tessere segnate in azzurro: per turno, durante le spiegazioni (i) e nei passi p, d, t, s, k */
  mark:{0:{t:[23]},1:{t:[13]},2:{t:[10]},3:{p:[1]},4:{p:[18],t:[18],s:[18]},5:{i0:[18,13],t:[7]},6:{i0:[3],p:[17],t:[17],s:[17]}}};
+
+/* ---------- REGOLAMENTO: capitoli [titolo, testo]. [nome|didascalia|...] mette la figura "nome" di FIG con una didascalia per riquadro ---------- */
+const REG={
+it:[
+['Lo scopo',`<p>Le Lumíne sono le fate dei sentieri. Vivono nel bosco di Nicha e aiutano i viaggiatori a ritrovare la strada, ma per una maledizione non possono attraversare l'acqua. Si divertono a farsi i dispetti e a intrappolarsi a vicenda: «impasse» vuol dire proprio vicolo cieco.</p>
+<p class="key"><b>Vinci quando l'avversario ha due Lumíne sdraiate.</b> Una Lumína si sdraia appena resta chiusa da tutti e quattro i lati.</p>
+<p>Si gioca in due, un turno a testa. In ogni turno fai sempre due cose: <b>muovi una Lumína</b>, poi <b>scegli una tessera</b> su cui mettere o spostare un fiume.</p>`],
+['I pezzi',`[pezzi|Lumína in piedi|Lumína sdraiata|Tessera con runa bianca|Tessera con runa nera|Goccia stampata|Tessera senza segni|Retro con cerchietto|Retro senza cerchietto|Fiume|Fiume e segnalino goccia]
+<ul><li><b>6 Lumíne</b>, tre bianche e tre nere.</li><li><b>25 tessere</b>: 9 verdi, 8 gialle e 8 marroni. Il retro è tutto d'acqua, e su 12 tessere ha un cerchietto.</li><li><b>25 fiumi</b> e <b>25 segnalini goccia</b>, che si usano in comune.</li></ul>`],
+['Preparazione',`[prep|1. Tessere coperte, alternate|2. Si girano tutte|3. Fiumi e Lumíne al loro posto]
+<ol><li>Tieni le tessere con l'acqua in alto e mescola separatamente quelle con il cerchietto e quelle senza.</li><li>Forma un campo di 5 tessere per 5. Parti da un angolo con una tessera senza cerchietto, poi alternale.</li><li>Gira tutte le tessere, lasciando ognuna al suo posto.</li><li>Dove vedi una goccia stampata metti un fiume, sul lato vicino alla goccia.</li><li>Metti le Lumíne bianche sulle rune bianche e le nere sulle rune nere.</li><li>Tirate a sorte chi gioca con il Bianco. Il Bianco comincia.</li></ol>
+<p class="note"><b>Goccia stampata e segnalino goccia sono due cose diverse.</b> La goccia stampata dice solo dove si trova il fiume all'inizio, poi non ha più effetti. Il segnalino goccia si aggiunge giocando: blocca il fiume al suo posto e avvisa che la tessera può allagarsi.</p>`],
+['Il turno',`<p>Ecco un turno completo del Bianco.</p>
+[turno|1. La Lumína scivola e si ferma su una tessera verde|2. Può scegliere una di queste tessere verdi|3. Mette un fiume: la Lumína nera a sinistra non può più passare di lì]
+<p>Prima si muove, poi si sceglie la tessera. Mai il contrario.</p>`],
+['1. Muovi una Lumína',`<p>Scegli una delle tue Lumíne e una direzione: su, giù, destra o sinistra, <b>mai in diagonale</b>. La Lumína scivola in linea retta e <b>si ferma solo quando trova un ostacolo</b>. Deve spostarsi di almeno una tessera.</p>
+<p>Gli ostacoli sono i fiumi, le altre Lumíne (di qualsiasi colore, in piedi o sdraiate) e le tessere allagate.</p>
+[muovi|Il fiume è sul lato opposto: la Lumína entra nella tessera e si ferma|Il fiume è sul lato da cui entrerebbe: si ferma una tessera prima|Si ferma prima di un'altra Lumína|Si ferma prima di una tessera allagata]
+<p>Un fiume chiude solo il lato su cui si trova, e lo chiude nei due sensi. Chi passa lungo gli altri lati non se ne accorge.</p>`],
+['Il campo non ha bordi',`<p>Una Lumína che esce da un lato del campo <b>rientra dal lato opposto</b>, sulla stessa riga o sulla stessa colonna, e continua a scivolare.</p>
+[sfera|Esce a sinistra, rientra da destra e si ferma davanti al fiume]
+<p>Vale anche per gli ostacoli: un fiume sul bordo del campo ferma sia chi vuole uscire da quel lato, sia chi vorrebbe rientrare dal lato opposto.</p>
+[bordo|La bianca non può uscire a sinistra. Neanche la nera può passare: rientrando troverebbe lo stesso fiume]
+<p><b>Giro libero.</b> Se su tutta la riga, o su tutta la colonna, non c'è nessun ostacolo, la Lumína si ferma <b>dove vuoi tu</b>.</p>
+[giro|Nessun ostacolo sulla riga: può fermarsi su una qualsiasi di queste tessere. Il fiume in alto non ferma chi si muove in orizzontale]`],
+['2. Scegli una tessera',`<p>Guarda il colore della tessera su cui la Lumína si è fermata. Scegli una tessera <b>dello stesso colore</b>, in qualsiasi punto del campo. Deve essere <b>libera</b>, cioè senza Lumíne sopra, e <b>non allagata</b>.</p>
+[scelta|La Lumína bianca si è fermata sul giallo: può scegliere le gialle con la spunta. Non può scegliere quella con una Lumína sopra, né quella allagata]
+<p>Che cosa succede dipende dalla tessera che scegli:</p>
+<div class="act">[senza||]<p><b>Senza fiume: metti un fiume.</b> Lo appoggi sul lato che vuoi.</p></div>
+<div class="act">[con||]<p><b>Con un fiume: spostalo.</b> Lo metti su uno degli altri tre lati, mai dov'era, e aggiungi un segnalino goccia. Da ora quel fiume non si sposta più.</p></div>
+<div class="act">[trabocca||]<p><b>Con un segnalino goccia: trabocca.</b> Il fiume non si sposta e la tessera si allaga subito.</p></div>
+<p class="note">Se non c'è nessuna tessera che puoi scegliere, il turno finisce dopo il movimento.</p>`],
+['Il fiume straripa',`<p>Una tessera con il segnalino goccia si allaga quando una Lumína, tua o dell'avversario, <b>la attraversa</b> oppure <b>riparte da lì</b>. Fermarsi sopra non basta.</p>
+[attraversa|La attraversa...|...e la tessera si allaga]
+[ferma|Si ferma sopra...|...e per ora non succede niente]
+[riparte|Poi riparte...|...e la tessera si allaga]
+<p>Si allaga anche quando un giocatore <b>la sceglie</b> dopo il movimento: è il caso «trabocca».</p>
+<p>Quando una tessera si allaga, togli il fiume e il segnalino e girala dal lato dell'acqua. Resta <b>un ostacolo per tutti fino alla fine</b>: nessuno può entrarci e nessuno può sceglierla.</p>
+<p class="note">Una tessera con il fiume ma senza segnalino non si allaga mai. E finché la tessera con il segnalino non si allaga, il suo fiume ferma le Lumíne come tutti gli altri.</p>`],
+['Lumína bloccata',`<p>Alla fine di ogni turno guarda tutte le Lumíne, tue e dell'avversario. Se una è <b>chiusa da tutti e quattro i lati</b>, si sdraia subito. Ricorda che il campo non ha bordi: conta anche quello che c'è dall'altra parte.</p>
+[bloccata|Tre lati sono chiusi: un fiume, una Lumína e l'acqua|Un fiume chiude il quarto lato: la Lumína si sdraia|La Lumína nera se ne va: quella sdraiata può muoversi]
+<ul><li>Finché è chiusa non può muoversi.</li><li>Se si riapre un'uscita si muove come le altre, e poi si sceglie la tessera come sempre.</li><li><b>Resta sdraiata fino alla fine</b>: fa da ostacolo e conta sempre, anche se può muoversi.</li></ul>`],
+['Fine della partita',`[fine|Due Lumíne nere sdraiate: il Bianco ha vinto]
+<p class="key">Appena un giocatore ha <b>due Lumíne sdraiate</b>, la partita finisce: quel giocatore perde e l'altro vince.</p>
+<ul><li>Vale anche se una delle due può ancora muoversi.</li><li>Vale anche se le ha chiuse da solo: attento alle tue.</li><li>Se la stessa tessera fa sdraiare la seconda Lumína di tutti e due, vince chi ha appena mosso.</li></ul>`],
+['Domande frequenti',`<dl><dt>Una Lumína sdraiata si rialza quando si muove?</dt><dd>No, resta sdraiata fino alla fine.</dd>
+<dt>Se è chiusa da un'altra Lumína, è bloccata lo stesso?</dt><dd>Sì, basta che alla fine del turno tutti e quattro i lati siano chiusi, non importa da che cosa.</dd>
+<dt>Il movimento chiude una Lumína, ma poi la tessera scelta le riapre un'uscita. È bloccata?</dt><dd>No. Si guarda solo alla fine del turno, dopo la scelta della tessera.</dd>
+<dt>Posso bloccare una mia Lumína?</dt><dd>Sì. Si sdraia e conta come se l'avesse bloccata l'avversario.</dd>
+<dt>Posso scegliere la tessera da cui sono partito?</dt><dd>Sì, se è del colore giusto e non si è allagata.</dd>
+<dt>Una Lumína può passare in diagonale o saltarne un'altra?</dt><dd>No, mai.</dd></dl>`],
+['In breve',`<ol><li><b>Muovi</b> una Lumína in linea retta fino a un ostacolo. Se il giro è libero, si ferma dove vuoi.</li><li><b>Si allagano</b> le tessere con il segnalino goccia che ha attraversato, o da cui è ripartita.</li><li><b>Scegli una tessera</b> dello stesso colore di quella d'arrivo. Senza fiume: metti un fiume. Con il fiume: spostalo e aggiungi un segnalino goccia. Con il segnalino: si allaga.</li><li><b>Controlla le Lumíne</b>: chi è chiusa da quattro lati si sdraia. Chi ne ha due sdraiate perde.</li></ol>`],
+['In questo gioco online',`<ul><li>Tu hai sempre le Lumíne bianche, il computer le nere. Chi inizia lo decidi tu, oppure la sorte.</li><li>Il campo si prepara da solo, e il gioco allaga le tessere e sdraia le Lumíne quando serve.</li><li>Le Lumíne e le tessere che puoi toccare sono illuminate. Per i fiumi tocchi una freccia.</li><li>Prima di premere Conferma puoi sempre annullare e cambiare idea.</li></ul>
+<p class="note">È la tua prima partita? Scegli <b>Tutorial</b> nella pagina iniziale: impari giocando, una mossa alla volta.</p>`]],
+en:[
+['The goal',`<p>The Lumíne are the fairies of the paths. They live in the forest of Nicha and help travellers find their way again, but because of a curse they cannot cross water. They love playing tricks and trapping each other: “impasse” means exactly that, a dead end.</p>
+<p class="key"><b>You win when your opponent has two Lumíne lying down.</b> A Lumína lies down as soon as she is closed in on all four sides.</p>
+<p>It is a game for two, taking turns. On every turn you always do two things: <b>move a Lumína</b>, then <b>choose a tile</b> to place or move a river on.</p>`],
+['The pieces',`[pezzi|Lumína standing|Lumína lying down|Tile with a white rune|Tile with a black rune|Printed droplet|Tile with no symbol|Back with a circle|Back without a circle|River|River and droplet token]
+<ul><li><b>6 Lumíne</b>, three white and three black.</li><li><b>25 tiles</b>: 9 green, 8 yellow and 8 brown. The back is all water, and 12 tiles have a small circle on it.</li><li><b>25 rivers</b> and <b>25 droplet tokens</b>, shared by both players.</li></ul>`],
+['Setup',`[prep|1. Tiles face down, alternating|2. Flip them all|3. Rivers and Lumíne in place]
+<ol><li>Keep the tiles water side up, and shuffle the ones with the circle and the ones without it separately.</li><li>Make a square of 5 tiles by 5. Start from a corner with a tile without a circle, then alternate.</li><li>Flip all the tiles over, leaving each one in its place.</li><li>Where you see a printed droplet, place a river, on the side next to the droplet.</li><li>Place the white Lumíne on the white runes and the black ones on the black runes.</li><li>Draw lots for who plays White. White goes first.</li></ol>
+<p class="note"><b>The printed droplet and the droplet token are two different things.</b> The printed droplet only shows where the river is at the start, and then has no effect. The droplet token is added during the game: it fixes the river in place and warns you that the tile can flood.</p>`],
+['The turn',`<p>Here is a full turn for White.</p>
+[turno|1. The Lumína glides and stops on a green tile|2. White can choose one of these green tiles|3. White places a river: the black Lumína on the left can no longer pass there]
+<p>First you move, then you choose the tile. Never the other way round.</p>`],
+['1. Move a Lumína',`<p>Choose one of your Lumíne and a direction: up, down, right or left, <b>never diagonally</b>. The Lumína glides in a straight line and <b>stops only when she meets an obstacle</b>. She must move at least one tile.</p>
+<p>The obstacles are rivers, other Lumíne (of any colour, standing or lying down) and flooded tiles.</p>
+[muovi|The river is on the far side: the Lumína enters the tile and stops|The river is on the side she would enter from: she stops one tile earlier|She stops before another Lumína|She stops before a flooded tile]
+<p>A river closes only the side it is on, and closes it in both directions. It does not affect anyone passing along the other sides.</p>`],
+['The board has no edges',`<p>A Lumína that leaves from one side of the board <b>comes back in from the opposite side</b>, on the same row or column, and keeps gliding.</p>
+[sfera|She leaves on the left, comes back in on the right and stops at the river]
+<p>This goes for obstacles too: a river on the edge of the board stops both those who want to leave from that side and those who would come back in from the opposite side.</p>
+[bordo|The white one cannot leave on the left. The black one cannot pass either: coming back in, she would meet the same river]
+<p><b>Free loop.</b> If there is no obstacle along the whole row, or the whole column, the Lumína stops <b>wherever you like</b>.</p>
+[giro|No obstacle on the row: she can stop on any of these tiles. The river at the top does not stop anyone moving sideways]`],
+['2. Choose a tile',`<p>Look at the colour of the tile the Lumína stopped on. Choose a tile <b>of the same colour</b>, anywhere on the board. It must be <b>free</b>, with no Lumína on it, and <b>not flooded</b>.</p>
+[scelta|The white Lumína stopped on yellow: White can choose the yellow tiles with a tick, but not the one with a Lumína on it, nor the flooded one]
+<p>What happens depends on the tile you choose:</p>
+<div class="act">[senza||]<p><b>No river: place a river.</b> Put it on whichever side you like.</p></div>
+<div class="act">[con||]<p><b>With a river: move it.</b> Put it on one of the other three sides, never where it was, and add a droplet token. From now on that river can't be moved again.</p></div>
+<div class="act">[trabocca||]<p><b>With a droplet token: it floods.</b> The river does not move and the tile floods at once.</p></div>
+<p class="note">If there is no tile you can choose, your turn ends after the move.</p>`],
+['The river floods',`<p>A tile with a droplet token floods when a Lumína, yours or your opponent's, <b>crosses it</b> or <b>leaves it</b>. Stopping on it is not enough.</p>
+[attraversa|She crosses it...|...and the tile floods]
+[ferma|She stops on it...|...and nothing happens for now]
+[riparte|Then she leaves...|...and the tile floods]
+<p>It also floods when a player <b>chooses it</b> after moving, as you saw above.</p>
+<p>When a tile floods, remove the river and the token and flip it to its water side. It stays <b>an obstacle for everyone until the end</b>: nobody can enter it and nobody can choose it.</p>
+<p class="note">A tile with a river but no token never floods. And until a tile with a token floods, its river stops the Lumíne like any other.</p>`],
+['Blocked Lumína',`<p>At the end of every turn, look at all the Lumíne, yours and your opponent's. If one is <b>closed in on all four sides</b>, she lies down at once. Remember that the board has no edges: what is on the opposite side counts too.</p>
+[bloccata|Three sides are closed: a river, a Lumína and the water|A river closes the fourth side: the Lumína lies down|The black Lumína leaves: the one lying down can move]
+<ul><li>While she is closed in she can't move.</li><li>If a way out opens up she moves like the others, and then you choose a tile as usual.</li><li><b>She stays lying down until the end</b>: she is an obstacle and always counts, even if she can move.</li></ul>`],
+['End of the game',`[fine|Two black Lumíne lying down: White has won]
+<p class="key">As soon as a player has <b>two Lumíne lying down</b>, the game ends: that player loses and the other one wins.</p>
+<ul><li>Even if one of the two can still move.</li><li>Even if they blocked their own: mind yours.</li><li>If the same tile brings down the second Lumína of both players, the one who just moved wins.</li></ul>`],
+['Common questions',`<dl><dt>Does a Lumína lying down get up when she moves?</dt><dd>No, she stays down until the end.</dd>
+<dt>If another Lumína is closing her in, is she still blocked?</dt><dd>Yes. All four sides just have to be closed at the end of the turn, no matter by what.</dd>
+<dt>The move closes a Lumína in, but then the chosen tile opens a way out. Is she blocked?</dt><dd>No. You only check at the end of the turn, after the tile has been chosen.</dd>
+<dt>Can I block one of my own Lumíne?</dt><dd>Yes. She lies down and counts as if your opponent had blocked her.</dd>
+<dt>Can I choose the tile I started from?</dt><dd>Yes, if it is the right colour and has not flooded.</dd>
+<dt>Can a Lumína move diagonally or jump over another one?</dt><dd>No, never.</dd></dl>`],
+['In short',`<ol><li><b>Move</b> a Lumína in a straight line until she meets an obstacle. On a free loop, she stops wherever you like.</li><li><b>Flood</b> the tiles with a droplet token that she crossed or left.</li><li><b>Choose a tile</b> of the same colour as the one she stopped on. No river: place one. With a river: move it and add a droplet token. With a token: it floods.</li><li><b>Check the Lumíne</b>: any closed in on four sides lies down. Whoever has two lying down loses.</li></ol>`],
+['In this online game',`<ul><li>You always have the white Lumíne, the computer has the black ones. You decide who goes first, or draw lots.</li><li>The board sets itself up, and the game floods tiles and lays Lumíne down when needed.</li><li>The Lumíne and tiles you can tap are lit up. For rivers, tap an arrow.</li><li>Before you press Confirm you can always undo and change your mind.</li></ul>
+<p class="note">Your first game? Choose <b>Tutorial</b> on the first page: you learn by playing, one move at a time.</p>`]]};
 
 </script>
 <script>
@@ -729,7 +833,7 @@ function fit(){if($('game').hidden)return;const W=document.documentElement.clien
 addEventListener('resize',fit);
 
 /* versione nuova sul sito: chi ha in memoria la copia vecchia la cambia da solo, mai durante una partita */
-const VER='957e759dd7ec';let asking=false;
+const VER='be0420add0c3';let asking=false;
 async function fresh(){if(asking||!/github\.io$|^localhost$/.test(location.hostname)||!$('game').hidden)return;asking=true;
   try{const r=await fetch('versione.txt?'+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';
     if(/^[0-9a-f]{12}$/.test(v)&&v!==VER&&sessionStorage.impasseVer!==v){
@@ -755,23 +859,61 @@ const HP=[[2,0,0,2],[3,0,3,2],[4,1,4,2],[1,2,0,2],[5,3,1,2],[0,4,2,2]];
 const small=matchMedia('(max-width:860px)'),hero=()=>{$('hero').hidden=small.matches;$('heroSmall').hidden=!small.matches;small.matches?scene($('heroSmall'),HERO.slice(0,2),HP.filter(p=>p[1]<2)):scene($('hero'),HERO,HP)};small.onchange=hero;hero();
 
 /* ---------- regole illustrate ---------- */
-const STEPS=[
- [[[T(v),T(m),T(g),T(v,{v:1})]],[[0,0,0,1,.4],[0,0,3,2]]],
- [[[T(v),T(v,{v:1}),T(g)]],[[1,0,0,2]]],
- [[[T(m,{v:0}),T(m,{v:3,g:2})]],[]],
- [[[T(g,{v:0,g:2}),T(g,{w:1}),T(v)]],[[2,0,2,1]]],
- [[[T(m,{v:1}),T(v,{v:0}),T(g,{w:1})],[T(g),T(m,{v:0}),T(v)]],[[3,0,1,'giu']]],
- [[[T(v),T(g),T(m)]],[[0,0,0,2],[4,0,1,'giu'],[5,0,2,'giu']]]];
-$('steps').innerHTML=STEPS.map(()=>'<section><div class="scene"></div><div><h3></h3><p></p></div></section>').join('');
-STEPS.forEach((x,i)=>scene($('steps').children[i].firstChild,x[0],x[1]));
-document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>{$('rules').showModal();$('rules').scrollTop=0});$('closeRules').onclick=()=>$('rules').close();
+/* FIG: riquadri [tessere, Lumíne, segni]; segni: a frecce [r,c,r,c], ok spunte, no croci, sel e blu contorni. to = prima e dopo; min = larghezza minima di un riquadro */
+const FIG=(()=>{
+  const X=M.copy({...TUT.s,water:Array(25).fill(0),down:[0,0,0,0,0,0],player:0}),at=t=>[t/5|0,t%5],
+    rows=(s,f)=>[0,1,2,3,4].map(r=>[0,1,2,3,4].map(c=>f(r*5+c,s))),
+    full=(t,s)=>({c:COL[s.color[t]],m:TUT.s.mark[t],v:s.river[t],w:s.water[t]===2}),men=(s,o={})=>s.pos.map((t,p)=>[p,...at(t),2,o[p]]),
+    [p,dir,steps,t,side]=TUT.x[0],mv=M.moves(X,p).find(q=>q.dir===dir&&q.steps===steps),Y=M.copy(X);M.walk(Y,mv);const Z=M.copy(Y);Z.river[t]=side;
+  const from=at(X.pos[p]),to=at(mv.to),good=[...Array(25).keys()].filter(q=>Y.color[q]===Y.color[mv.to]&&!Y.pos.includes(q)&&Y.water[q]!==2);
+  const strip=(tl,pw,x)=>[[tl],pw,x],one=(q,pw=[])=>[[[q]],pw,{}];
+  return{
+   pezzi:{min:92,f:[one(T(v),[[0,0,0,2]]),one(T(v),[[0,0,0,'giu']]),one(T(m,{m:'bianca'})),one(T(g,{m:'nera'})),one(T(v,{m:'goccia1'})),one(T(g)),one({w:1,m:'x'}),one({w:1}),one(T(m,{v:2})),one(T(m,{v:0,g:2}))]},
+   prep:{min:200,f:[[rows(X,q=>({w:1,m:TUT.s.mark[q]})),[],{}],[rows(X,q=>({c:COL[X.color[q]],m:TUT.s.mark[q]})),[],{}],[rows(X,full),men(X),{}]]},
+   turno:{min:200,f:[[rows(X,full),[...men(X).filter(q=>q[0]!==p),[p,...from,1,.45],[p,...to,1]],{a:[[...from,...to]]}],[rows(Y,full),men(Y),{ok:good.map(at)}],[rows(Z,full),men(Z),{sel:[at(t)]}]]},
+   muovi:{min:300,f:[
+     strip([T(v),T(m),T(g,{v:1}),T(v)],[[0,0,0,1,.45],[0,0,2,1]],{a:[[0,0,0,2]]}),
+     strip([T(g),T(v),T(m,{v:3}),T(g)],[[1,0,0,1,.45],[1,0,1,1]],{a:[[0,0,0,1]]}),
+     strip([T(m),T(g),T(v),T(g)],[[2,0,0,1,.45],[2,0,1,1],[3,0,2,2]],{a:[[0,0,0,1]]}),
+     strip([T(v),T(g),{w:1},T(m)],[[0,0,0,1,.45],[0,0,1,1]],{a:[[0,0,0,1]]})]},
+   sfera:{min:300,f:[strip([T(g),T(v),T(m),T(g,{v:3}),T(v)],[[1,0,1,3,.45],[1,0,3,3]],{a:[[0,1,0,-.42],[0,4.42,0,3.3]]})]},
+   bordo:{min:300,f:[strip([T(v,{v:3}),T(m),T(g),T(v),T(m)],[[0,0,1,3,.45],[0,0,0,3],[4,0,3,1,.45],[4,0,4,1]],{a:[[0,1,0,0],[0,3,0,4]]})]},
+   giro:{min:300,f:[strip([T(m),T(g),T(v,{v:0}),T(m),T(g)],[[2,0,1,1]],{ok:[[0,0],[0,2],[0,3],[0,4]]})]},
+   scelta:{min:300,f:[[[[T(g),T(v),T(m),T(g,{v:1}),T(v)],[T(m),T(g),T(v),{w:1},T(g)],[T(g,{v:0,g:2}),T(m),T(g),T(v),T(m)]],[[3,1,1,2],[0,1,4,1]],{ok:[[0,0],[0,3],[2,0],[2,2]],no:[[1,1],[1,3]]}]]},
+   senza:{to:1,f:[one(T(v)),one(T(v,{v:1}))]},con:{to:1,f:[one(T(m,{v:0})),one(T(m,{v:3,g:2}))]},trabocca:{to:1,f:[one(T(g,{v:0,g:2})),one({w:1})]},
+   attraversa:{to:1,f:[strip([T(m),T(v,{v:0,g:2}),T(g,{v:1})],[[0,0,0,1]],{a:[[0,0,0,2]]}),strip([T(m),{w:1},T(g,{v:1})],[[0,0,2,1]],{})]},
+   ferma:{to:1,f:[strip([T(m),T(g),T(v,{v:1,g:2})],[[1,0,0,1]],{a:[[0,0,0,2]]}),strip([T(m),T(g),T(v,{v:1,g:2})],[[1,0,2,1]],{})]},
+   riparte:{to:1,f:[strip([T(m,{v:3}),T(g),T(v,{v:1,g:2})],[[1,0,2,3]],{a:[[0,2,0,0]]}),strip([T(m,{v:3}),T(g),{w:1}],[[1,0,0,3]],{})]},
+   bloccata:{min:200,f:[0,1,2].map(k=>[[[T(v),T(m),T(g)],[T(g),T(v,{v:3}),{w:1}],[T(v),T(m,k?{v:0}:{}),T(g)]],[k<2?[3,0,1,2]:[3,0,0,3],[0,1,1,k?'giu':2]],k===2?{a:[[1,1,.05,1]]}:k?{sel:[[2,1]]}:{}])},
+   fine:{min:300,f:[strip([T(v),T(g,{v:1}),T(m),T(g),T(v)],[[0,0,0,1],[4,0,1,'giu'],[5,0,3,'giu']],{blu:[[0,1],[0,3]]})]}}})();
+/* segni sopra una scenetta, nelle stesse unità dei pezzi */
+function signs(el,x){const w=3.52,h=2.616,X=c=>(c+.5)*w,Y=r=>(r+.5)*h-.24,f=n=>n.toFixed(2),box=el.firstChild.firstChild;let low='',top='';
+  for(const[k,col]of[['sel','#ffd640'],['blu','#46aaff'],['ok','#fff']])for(const[r,c]of x[k]||[])low+=`<rect x="${f(X(c)-1.68)}" y="${f(Y(r)-1.2)}" width="3.36" height="2.4" rx=".25" fill="none" stroke="${col}" stroke-width=".17"/>`;
+  for(const[r0,c0,r1,c1]of x.a||[]){const a=X(c0),b=Y(r0)+.55*(r0===r1),c=X(c1),d=Y(r1)+.55*(r0===r1),l=Math.hypot(c-a,d-b),i=(c-a)/l,j=(d-b)/l,p=c-i*.75,q=d-j*.75;
+    const body=`M${f(a)} ${f(b)}L${f(p)} ${f(q)}`,tip=`M${f(c)} ${f(d)}L${f(p-j*.6)} ${f(q+i*.6)}L${f(p+j*.6)} ${f(q-i*.6)}Z`;
+    top+=`<path d="${body}" stroke="#2f2a28" stroke-width=".62"/><path d="${tip}" fill="#2f2a28" stroke="#2f2a28" stroke-width=".28" stroke-linejoin="round"/><path d="${body}" stroke="#ffd640" stroke-width=".36"/><path d="${tip}" fill="#ffd640"/>`}
+  for(const[k,col,d]of[['ok','#1f8a3b','M-.36 .02L-.1 .3L.4 -.28'],['no','#b01220','M-.28 -.28L.28 .28M.28 -.28L-.28 .28']])for(const[r,c]of x[k]||[])
+    top+=`<g transform="translate(${f(X(c)+1.05)} ${f(Y(r)-.55)})"><circle r=".66" fill="${col}" stroke="#fff" stroke-width=".13"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const C=el.firstChild.style.getPropertyValue('--cols')*w,R=el.firstChild.style.getPropertyValue('--rows')*h;
+  const svg=(s,z)=>s&&`<svg class="signs" style="z-index:${z}" viewBox="0 0 ${f(C)} ${f(R)}">${s}</svg>`;box.insertAdjacentHTML('beforeend',svg(low,150)+svg(top,900))}
+function book(){const q=REG[mem.lang||'it'];
+  $('index').innerHTML=q.map((c,i)=>`<button class="btn" type="button">${c[0]}</button>`).join('');
+  $('book').innerHTML=q.map(([h,t],i)=>`<section><h3>${h}</h3>${t.replace(/\[(\w+)\|([^\]]*)\]/g,(_,k,c)=>{const F=FIG[k];c=c.split('|');
+    return`<div class="fig ${F.to?'to':''}" style="--m:${F.min||0}px">${F.f.map((x,n)=>`<figure><div class="scene" data-f="${k} ${n}" aria-hidden="true"></div>${c[n]?`<figcaption>${c[n]}</figcaption>`:''}</figure>`).join(F.to?'<i aria-hidden="true"></i>':'')}</div>`})}</section>`).join('');
+  document.querySelectorAll('#book [data-f]').forEach(e=>{const[k,n]=e.dataset.f.split(' '),x=FIG[k].f[n];scene(e,x[0],x[1]);signs(e,x[2])});
+  [...$('index').children].forEach((b,i)=>b.onclick=()=>{const s=$('book').children[i];$('rules').scrollTo({top:s.offsetTop-$('index').offsetHeight-6,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});spy()}
+/* il capitolo che si sta leggendo resta acceso nell'indice */
+function spy(){const d=$('rules'),y=d.scrollTop+$('index').offsetHeight+40,s=[...$('book').children];let k=0;s.forEach((e,i)=>{if(e.offsetTop<=y)k=i});if(d.scrollTop+d.clientHeight>=d.scrollHeight-4&&d.scrollTop>0)k=s.length-1;
+  [...$('index').children].forEach((b,i)=>{const on=i===k;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);if(on){b.setAttribute('aria-current','true');$('index').scrollLeft=b.offsetLeft-20}else b.removeAttribute('aria-current')}})}
+$('rules').addEventListener('scroll',spy,{passive:true});
+document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>{$('rules').showModal();$('rules').scrollTop=0;spy()});$('closeRules').onclick=()=>$('rules').close();
 
 /* ---------- lingua: si chiede all'inizio, poi il browser la ricorda e si cambia dal menù ---------- */
 function speak(k){L=TESTI[k];mem.lang=k;save();document.documentElement.lang=k;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T_(e.dataset.t));document.querySelectorAll('[data-l]').forEach(e=>{e.title=T_(e.dataset.l);e.setAttribute('aria-label',e.title)});
-  $('intro').innerHTML=L.intro;$('toLang').textContent=Object.values(TESTI).map(x=>x.name).join(' / ');$('toLang').setAttribute('aria-label',`${T_('lang')} (${L.name})`);
+  $('toLang').textContent=Object.values(TESTI).map(x=>x.name).join(' / ');$('toLang').setAttribute('aria-label',`${T_('lang')} (${L.name})`);
   [...$('levels').children].forEach((e,i)=>{e.querySelector('b').textContent=i?L.levels[i-1][0]:L.tutName;e.querySelector('small').textContent=i?L.levels[i-1][1]:L.tutDesc});
-  [...$('steps').children].forEach((e,i)=>{e.querySelector('h3').textContent=L.steps[i][0];e.querySelector('p').textContent=L.steps[i][1]})}
+  book()}
 const askLang=on=>{$('lang').hidden=!on;$('home').hidden=on;scrollTo(0,0)};
 $('trio').innerHTML=[0,1,2].map(i=>img('P_'+i)).join('');
 for(const k in TESTI){const b=document.createElement('button');b.className='btn';b.lang=k;b.textContent=TESTI[k].name;b.onclick=()=>{speak(k);askLang(false);$('play').focus({preventScroll:true})};$('langs').append(b)}
