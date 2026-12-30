@@ -728,6 +728,16 @@ function fit(){if($('game').hidden)return;const W=document.documentElement.clien
   document.documentElement.style.setProperty('--u',u.toFixed(2)+'px')}
 addEventListener('resize',fit);
 
+/* versione nuova sul sito: chi ha in memoria la copia vecchia la cambia da solo, mai durante una partita */
+const VER='957e759dd7ec';let asking=false;
+async function fresh(){if(asking||!/github\.io$|^localhost$/.test(location.hostname)||!$('game').hidden)return;asking=true;
+  try{const r=await fetch('versione.txt?'+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';
+    if(/^[0-9a-f]{12}$/.test(v)&&v!==VER&&sessionStorage.impasseVer!==v){
+      const n=await fetch(location.href.split('#')[0],{cache:'reload'});
+      if(n.ok&&(await n.text()).includes(v)&&$('game').hidden){sessionStorage.impasseVer=v;location.reload();return}}}catch{}
+  asking=false}
+addEventListener('pageshow',fresh);document.addEventListener('visibilitychange',()=>document.hidden||fresh());
+
 /* ---------- pagina iniziale ---------- */
 $('levels').innerHTML=`<label class="wide"><input type="radio" name="lev" id="l-0" value="0"><span class="three">${img('P_0')+img('P_1')+img('P_2')}</span><b></b><small></small></label>`+[1,2,3].map(l=>`<label><input type="radio" name="lev" id="l-${l}" value="${l}">${img('P_'+(2+l))}<b></b><small></small></label>`).join('');
 $('l-'+mem.lev).checked=true;$('f-'+mem.first).checked=true;
