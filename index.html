@@ -502,7 +502,8 @@ it:[
 <dt>Una Lumína può passare in diagonale o saltarne un'altra?</dt><dd>No, mai.</dd></dl>`],
 ['In breve',`<ol><li><b>Muovi</b> una Lumína in linea retta fino a un ostacolo. Se il giro è libero, si ferma dove vuoi.</li><li><b>Si allagano</b> le tessere con il segnalino goccia che ha attraversato, o da cui è ripartita.</li><li><b>Scegli una tessera</b> dello stesso colore di quella d'arrivo. Senza fiume: metti un fiume. Con il fiume: spostalo e aggiungi un segnalino goccia. Con il segnalino: si allaga.</li><li><b>Controlla le Lumíne</b>: chi è chiusa da quattro lati si sdraia. Chi ne ha due sdraiate perde.</li></ol>`],
 ['In questo gioco online',`<ul><li>Contro il computer hai sempre le Lumíne bianche. Con <b>PvP</b> giochi con un amico sullo stesso schermo, uno con le bianche e uno con le nere.</li><li>Chi inizia lo decidi tu, oppure la sorte.</li><li>Il campo si prepara da solo, e il gioco allaga le tessere e sdraia le Lumíne quando serve.</li><li>Le Lumíne e le tessere che puoi toccare sono illuminate. Per i fiumi tocchi una freccia.</li><li>Prima di premere Conferma puoi sempre annullare e cambiare idea.</li></ul>
-<p class="note">È la tua prima partita? Scegli <b>Tutorial</b> nella pagina iniziale: impari giocando, una mossa alla volta.</p>`]],
+<p class="note">È la tua prima partita? Scegli <b>Tutorial</b> nella pagina iniziale: impari giocando, una mossa alla volta.</p>`],
+['Crediti',`<p><b>Impasse è un gioco creato da Marco Villani.</b></p><p>Il gioco è distribuito gratuitamente: ogni forma di vendita è vietata.</p>`]],
 en:[
 ['The goal',`<p>The Lumíne are the fairies of the paths. They live in the forest of Nicha and help travellers find their way again, but because of a curse they cannot cross water. They love playing tricks and trapping each other: “impasse” means exactly that, a dead end.</p>
 <p class="key"><b>You win when your opponent has two Lumíne lying down.</b> A Lumína lies down as soon as she is closed in on all four sides.</p>
@@ -553,7 +554,8 @@ en:[
 <dt>Can a Lumína move diagonally or jump over another one?</dt><dd>No, never.</dd></dl>`],
 ['In short',`<ol><li><b>Move</b> a Lumína in a straight line until she meets an obstacle. On a free loop, she stops wherever you like.</li><li><b>Flood</b> the tiles with a droplet token that she crossed or left.</li><li><b>Choose a tile</b> of the same colour as the one she stopped on. No river: place one. With a river: move it and add a droplet token. With a token: it floods.</li><li><b>Check the Lumíne</b>: any closed in on four sides lies down. Whoever has two lying down loses.</li></ol>`],
 ['In this online game',`<ul><li>Against the computer you always have the white Lumíne. With <b>PvP</b> you play a friend on the same screen, one with the white ones and one with the black ones.</li><li>You decide who goes first, or draw lots.</li><li>The board sets itself up, and the game floods tiles and lays Lumíne down when needed.</li><li>The Lumíne and tiles you can tap are lit up. For rivers, tap an arrow.</li><li>Before you press Confirm you can always undo and change your mind.</li></ul>
-<p class="note">Your first game? Choose <b>Tutorial</b> on the first page: you learn by playing, one move at a time.</p>`]]};
+<p class="note">Your first game? Choose <b>Tutorial</b> on the first page: you learn by playing, one move at a time.</p>`],
+['Credits',`<p><b>Impasse is a game created by Marco Villani.</b></p><p>The game is distributed free of charge: any form of sale is forbidden.</p>`]]};
 
 </script>
 <script>
@@ -852,7 +854,7 @@ function fit(){if($('game').hidden)return;const W=document.documentElement.clien
 addEventListener('resize',fit);
 
 /* versione nuova sul sito: chi ha in memoria la copia vecchia la cambia da solo, mai durante una partita */
-const VER='8a0b320e63dd';let asking=false;
+const VER='40c6f895cecc';let asking=false;
 async function fresh(){if(asking||!/github\.io$|^localhost$/.test(location.hostname)||!$('game').hidden)return;asking=true;
   try{const r=await fetch('versione.txt?'+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';
     if(/^[0-9a-f]{12}$/.test(v)&&v!==VER&&sessionStorage.impasseVer!==v){
