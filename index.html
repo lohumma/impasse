@@ -65,7 +65,7 @@ input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 /* partita */
 #game{min-height:100dvh;display:grid;gap:14px 28px;padding:16px 24px;grid-template-columns:clamp(236px,27vw,350px) auto;grid-template-rows:1fr auto auto auto auto 1fr;grid-template-areas:". board" "top board" "who board" "msg board" "act board" ". board";justify-content:center;align-items:center}
 .top{grid-area:top;display:flex;align-items:center;gap:8px}
-.top h2{font-size:52px;display:flex;align-items:center;gap:.14em;flex:1}
+.top h2{font-size:clamp(33px,3.8vw,52px);display:flex;align-items:center;gap:.14em;flex:1}
 .icon{width:46px;height:46px;border:0;border-radius:50%;background:var(--card);font-weight:700;font-size:19px;box-shadow:0 2px 6px #1e2a2a33;display:grid;place-items:center}
 .who{grid-area:who;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .who div{background:#ffffffb8;border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px;border:3px solid transparent}
