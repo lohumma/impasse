@@ -49,8 +49,9 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 .levels label.wide{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;text-align:left;padding:8px 14px}
 .wide .three{display:flex;grid-row:1/3}.wide .three img{height:58px;margin:0 -5px 0 0}.wide b{align-self:end}.wide small{align-self:start;font-size:14px}
 #whoF:disabled{opacity:.4}
-.levels img{height:92px;display:block;margin:0 auto 6px}
+.levels label.wide{padding-top:5px;padding-bottom:6px}.levels img{height:92px;display:block;margin:0 auto 6px}
 .levels b{font:400 25px/1 Bebas,Impact,sans-serif;display:block}
+#levels label:last-child b{font:700 20px/1.15 Inter,sans-serif}
 .levels small{font-size:13px;line-height:1.3;display:block;margin-top:4px}
 input[type=radio]{position:absolute;opacity:0;pointer-events:none}
 .levels label:has(:checked){border-color:var(--red);background:#fff}
@@ -154,12 +155,13 @@ dialog h2{font-size:44px;margin-bottom:6px}
  #game{gap:8px 28px;padding:8px 24px}.top h2{font-size:34px}.msg{min-height:90px;padding:8px 12px;font-size:15px;line-height:1.35}
  .tut .msg{min-height:128px;font-size:14px}.tut .msg h3{font-size:21px}.who b{font-size:13px}.who span{font-size:12px}
 }
+@media(min-width:861px) and (max-height:860px){#home{padding-block:14px}#home h1{font-size:clamp(56px,7vw,84px)}#home .lead{font-size:16px;margin:4px 0 10px}.levels{gap:8px}.levels img{height:66px}.levels label{padding-block:7px 8px}.wide .three img{height:44px}}
 @media(max-width:860px){
  #home{grid-template-columns:minmax(0,560px);padding:18px 16px;gap:10px;align-content:start}
  #home .lead{font-size:16px;margin:4px 0 0}
  #home h1{font-size:72px}
  #home>.scene{order:0}#home form{order:1}
- .levels img{height:70px}.wide .three img{height:48px}
+ .levels{gap:8px}.levels img{height:60px}.levels label{padding-block:7px 8px}.wide .three img{height:42px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
@@ -306,7 +308,7 @@ function Motore(){
 /* ---------- TESTI: una voce per lingua. Per aggiungerne una basta copiare "en", tradurla e darle il suo codice ----------
    Le parti fra graffe le riempie il gioco: {c} colore, {s} lato, {n} numero, {lv} livello, {a} vinte, {b} perse, {r} {k} riga e colonna */
 const TESTI={
-it:{name:'Italiano',lead:'Il bosco si allaga. Muovi le tue Lumíne bianche, sposta i fiumi e chiudi due Lumíne del computer prima che lui chiuda le tue.',
+it:{name:'Italiano',lead:'Il bosco si allaga. Muovi le tue Lumíne, sposta i fiumi e chiudine due dell\'avversario prima che lui chiuda le tue.',
  against:'Contro chi giochi',levels:[['Facile','Per imparare: si distrae spesso'],['Medio','Prevede la tua risposta'],['Difficile','Ragiona più mosse avanti']],
  who:'Chi inizia',lot:'A sorte',you:'Tu',cpu:'Computer',play:'Gioca',resume:'Riprendi la partita',index:'Capitoli',how:'Come si gioca',lang:'Cambia lingua',menu:'Menù',undo:'Annulla',ok:'Conferma',down:'Sdraiate {n}/2',
  got:'Ho capito',
@@ -322,6 +324,13 @@ it:{name:'Italiano',lead:'Il bosco si allaga. Muovi le tue Lumíne bianche, spos
  cpuH:'Tocca al computer',think:'Sta pensando…',cpuMove:'Muove una Lumína.',cpuTile:'Sceglie una tessera {c}.',cpuNone:'Il computer non aveva tessere da scegliere.',cpuBrim:'Ha fatto traboccare una tessera {c}.',cpuPut:'Ha messo un fiume su una tessera {c}.',cpuShift:'Ha spostato il fiume di una tessera {c}.',cpuYours:'Una tua Lumína è chiusa e si sdraia.',cpuOwn:'Ha chiuso una sua Lumína.',yourTurn:'Tocca a te: scegli una Lumína bianca.',
  wonH:'Hai vinto!',won:'Due Lumíne nere sono sdraiate.',lostH:'Vince il computer',lost:'Due delle tue Lumíne sono sdraiate.',tally:'Livello {lv}: vinte {a}, perse {b}.',again:'Un\'altra partita',change:'Cambia difficoltà',look:'Guarda il campo',
  tutName:'Tutorial',tutDesc:'Mai giocato? Parti da qui: ti guido mossa per mossa',next:'Avanti',quit:'Esci',
+ pvpName:'PvP',pvpDesc:'Con un amico, sullo stesso schermo',sidesName:['Bianco','Nero'],
+ /* in PvP questi testi sostituiscono quelli sopra: [quando gioca il Bianco, quando gioca il Nero] */
+ pvp:{pick:['Tocca una delle Lumíne bianche.','Tocca una delle Lumíne nere.'],notYours:['Quella è del Nero. Ora muove il Bianco.','Quella è del Bianco. Ora muove il Nero.'],
+  win:['Così il Nero ha due Lumíne sdraiate. Conferma.','Così il Bianco ha due Lumíne sdraiate. Conferma.'],foe:['Così chiudi una Lumína nera, che si sdraia. Conferma.','Così chiudi una Lumína bianca, che si sdraia. Conferma.'],
+  first:['Comincia il Bianco','Comincia il Nero'],turn:['Tocca al Bianco','Tocca al Nero'],
+  wonH:['Vince il Bianco!','Vince il Nero!'],won:['Due Lumíne nere sono sdraiate.','Due Lumíne bianche sono sdraiate.'],tally:['Partite vinte: Bianco {a}, Nero {b}.','Partite vinte: Bianco {a}, Nero {b}.'],change:['Torna al menù','Torna al menù'],
+  down1:['Una Lumína bianca si sdraia.','Una Lumína nera si sdraia.']},
  tutWon:'Tutorial completato!',tutEnd:'Ora conosci tutte le regole. Prova una partita vera a livello Facile.',tutPlay:'Gioca a livello Facile',tutAgain:'Ripeti il tutorial',
  /* deal: preparazione. turns: per ogni turno, i spiegazioni, p Lumína, d arrivo, t tessera, s lato, k conferma */
  deal:[['Il campo','25 tessere coperte, con l\'acqua in alto. Quelle con il cerchietto e quelle senza si alternano, come in una scacchiera.'],
@@ -367,7 +376,7 @@ it:{name:'Italiano',lead:'Il bosco si allaga. Muovi le tue Lumíne bianche, spos
    s:['Chiudi il cerchio','Il fiume va in basso, verso la Lumína nera. Tocca la freccia gialla.'],
    k:['Hai vinto!','Il computer ha due Lumíne sdraiate. Conferma per finire.']}],
  prepH:'Si prepara il bosco',prep1:'Le tessere si mettono coperte e si mischiano.',prep2:'Si scoprono: dove c\'è una goccia stampata nasce un fiume.',firstCpuH:'Inizia il computer',firstCpu:'Tocca alle Lumíne nere.',firstYouH:'Inizi tu'},
-en:{name:'English',lead:'The forest is flooding. Move your white Lumíne, shift the rivers and block two of the computer\'s Lumíne before it blocks yours.',
+en:{name:'English',lead:'The forest is flooding. Move your Lumíne, shift the rivers and block two of your opponent\'s before they block yours.',
  against:'Your opponent',levels:[['Easy','For learning: often distracted'],['Medium','Expects your reply'],['Hard','Thinks several moves ahead']],
  who:'Who goes first',lot:'Draw lots',you:'You',cpu:'Computer',play:'Play',resume:'Resume game',index:'Chapters',how:'How to play',lang:'Change language',menu:'Menu',undo:'Undo',ok:'Confirm',down:'Down {n}/2',
  got:'Got it',
@@ -383,6 +392,12 @@ en:{name:'English',lead:'The forest is flooding. Move your white Lumíne, shift 
  cpuH:'Computer\'s turn',think:'Thinking…',cpuMove:'It moves a Lumína.',cpuTile:'It chooses a {c} tile.',cpuNone:'The computer had no tile to choose.',cpuBrim:'It flooded a {c} tile.',cpuPut:'It placed a river on a {c} tile.',cpuShift:'It moved the river on a {c} tile.',cpuYours:'One of your Lumíne is blocked and lies down.',cpuOwn:'It blocked one of its own Lumíne.',yourTurn:'Your turn: choose a white Lumína.',
  wonH:'You win!',won:'Two black Lumíne are lying down.',lostH:'The computer wins',lost:'Two of your Lumíne are lying down.',tally:'{lv} level: {a} won, {b} lost.',again:'Play again',change:'Change difficulty',look:'Look at the board',
  tutName:'Tutorial',tutDesc:'Never played? Start here: I\'ll guide you move by move',next:'Next',quit:'Exit',
+ pvpName:'PvP',pvpDesc:'With a friend, on the same screen',sidesName:['White','Black'],
+ pvp:{pick:['Tap one of the white Lumíne.','Tap one of the black Lumíne.'],notYours:['That one is Black\'s. It is White\'s turn.','That one is White\'s. It is Black\'s turn.'],
+  win:['This leaves Black with two Lumíne lying down. Confirm.','This leaves White with two Lumíne lying down. Confirm.'],foe:['This closes in a black Lumína, who lies down. Confirm.','This closes in a white Lumína, who lies down. Confirm.'],
+  first:['White goes first','Black goes first'],turn:['White\'s turn','Black\'s turn'],
+  wonH:['White wins!','Black wins!'],won:['Two black Lumíne are lying down.','Two white Lumíne are lying down.'],tally:['Games won: White {a}, Black {b}.','Games won: White {a}, Black {b}.'],change:['Back to menu','Back to menu'],
+  down1:['A white Lumína lies down.','A black Lumína lies down.']},
  tutWon:'Tutorial complete!',tutEnd:'Now you know all the rules. Try a real game on Easy.',tutPlay:'Play on Easy',tutAgain:'Repeat the tutorial',
  deal:[['The board','25 tiles, laid water side up. The ones with a small circle and the ones without alternate, like a chessboard.'],
   ['The rivers','All the tiles are flipped. Where you see a printed droplet, there is already a river on the side it points to.'],
@@ -486,7 +501,7 @@ it:[
 <dt>Posso scegliere la tessera da cui sono partito?</dt><dd>Sì, se è del colore giusto e non si è allagata.</dd>
 <dt>Una Lumína può passare in diagonale o saltarne un'altra?</dt><dd>No, mai.</dd></dl>`],
 ['In breve',`<ol><li><b>Muovi</b> una Lumína in linea retta fino a un ostacolo. Se il giro è libero, si ferma dove vuoi.</li><li><b>Si allagano</b> le tessere con il segnalino goccia che ha attraversato, o da cui è ripartita.</li><li><b>Scegli una tessera</b> dello stesso colore di quella d'arrivo. Senza fiume: metti un fiume. Con il fiume: spostalo e aggiungi un segnalino goccia. Con il segnalino: si allaga.</li><li><b>Controlla le Lumíne</b>: chi è chiusa da quattro lati si sdraia. Chi ne ha due sdraiate perde.</li></ol>`],
-['In questo gioco online',`<ul><li>Tu hai sempre le Lumíne bianche, il computer le nere. Chi inizia lo decidi tu, oppure la sorte.</li><li>Il campo si prepara da solo, e il gioco allaga le tessere e sdraia le Lumíne quando serve.</li><li>Le Lumíne e le tessere che puoi toccare sono illuminate. Per i fiumi tocchi una freccia.</li><li>Prima di premere Conferma puoi sempre annullare e cambiare idea.</li></ul>
+['In questo gioco online',`<ul><li>Contro il computer hai sempre le Lumíne bianche. Con <b>PvP</b> giochi con un amico sullo stesso schermo, uno con le bianche e uno con le nere.</li><li>Chi inizia lo decidi tu, oppure la sorte.</li><li>Il campo si prepara da solo, e il gioco allaga le tessere e sdraia le Lumíne quando serve.</li><li>Le Lumíne e le tessere che puoi toccare sono illuminate. Per i fiumi tocchi una freccia.</li><li>Prima di premere Conferma puoi sempre annullare e cambiare idea.</li></ul>
 <p class="note">È la tua prima partita? Scegli <b>Tutorial</b> nella pagina iniziale: impari giocando, una mossa alla volta.</p>`]],
 en:[
 ['The goal',`<p>The Lumíne are the fairies of the paths. They live in the forest of Nicha and help travellers find their way again, but because of a curse they cannot cross water. They love playing tricks and trapping each other: “impasse” means exactly that, a dead end.</p>
@@ -537,7 +552,7 @@ en:[
 <dt>Can I choose the tile I started from?</dt><dd>Yes, if it is the right colour and has not flooded.</dd>
 <dt>Can a Lumína move diagonally or jump over another one?</dt><dd>No, never.</dd></dl>`],
 ['In short',`<ol><li><b>Move</b> a Lumína in a straight line until she meets an obstacle. On a free loop, she stops wherever you like.</li><li><b>Flood</b> the tiles with a droplet token that she crossed or left.</li><li><b>Choose a tile</b> of the same colour as the one she stopped on. No river: place one. With a river: move it and add a droplet token. With a token: it floods.</li><li><b>Check the Lumíne</b>: any closed in on four sides lies down. Whoever has two lying down loses.</li></ol>`],
-['In this online game',`<ul><li>You always have the white Lumíne, the computer has the black ones. You decide who goes first, or draw lots.</li><li>The board sets itself up, and the game floods tiles and lays Lumíne down when needed.</li><li>The Lumíne and tiles you can tap are lit up. For rivers, tap an arrow.</li><li>Before you press Confirm you can always undo and change your mind.</li></ul>
+['In this online game',`<ul><li>Against the computer you always have the white Lumíne. With <b>PvP</b> you play a friend on the same screen, one with the white ones and one with the black ones.</li><li>You decide who goes first, or draw lots.</li><li>The board sets itself up, and the game floods tiles and lays Lumíne down when needed.</li><li>The Lumíne and tiles you can tap are lit up. For rivers, tap an arrow.</li><li>Before you press Confirm you can always undo and change your mind.</li></ul>
 <p class="note">Your first game? Choose <b>Tutorial</b> on the first page: you learn by playing, one move at a time.</p>`]]};
 
 </script>
@@ -635,7 +650,9 @@ const IMG={
 const M=Motore(),$=i=>document.getElementById(i),KEY='impasse-solo-1';
 const COL=['marrone','gialla','verde'],DX=[0,1,0,-1],DY=[-1,0,1,0];   // COL: nomi usati nelle immagini
 /* T_('chiave',{c:0}) dà il testo nella lingua scelta; c è l'indice del colore, s quello del lato */
-let L=TESTI.it;const T_=(k,o={})=>L[k].replace(/\{(\w+)\}/g,(_,x)=>x==='c'?L.cols[o.c]:x==='s'?L.sides[o.s]:o[x]);
+let L=TESTI.it,lev=1,me=0;   // lev: 0 tutorial, 1-3 computer, 4 PvP. me: chi sta giocando sullo schermo (0 bianco, 1 nero; contro il computer sempre 0)
+const pvp=()=>lev===4,ours=p=>p>=0&&(p/3|0)===me;
+const T_=(k,o={})=>(pvp()&&L.pvp[k]?L.pvp[k][me]:L[k]).replace(/\{(\w+)\}/g,(_,x)=>x==='c'?L.cols[o.c]:x==='s'?L.sides[o.s]:o[x]);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(ok=>setTimeout(ok,calm?Math.min(ms,250):ms));
 const img=(k,cls='')=>`<img class="${cls}" src="${IMG[k]}" alt="" draggable="false">`;
@@ -688,8 +705,7 @@ function tiles(s,anim=true){for(let t=0;t<25;t++){const w=s.water[t],d=s.river[t
   piece(rv,t,w<2&&d>=0?'V_'+d:'',0,anim);const g=tokenSide(d);piece(tk,t,w===1?'G_'+g:'',tokenZ(t/5|0,g),anim)}}
 
 /* ---------- partita ---------- */
-let S=null,turn=null,stage='',G=0,last=-1,lev=1,choice=null;   // G cambia a ogni partita: ferma le animazioni di quella vecchia
-const me=0;
+let S=null,turn=null,stage='',G=0,last=-1,choice=null;   // G cambia a ogni partita: ferma le animazioni di quella vecchia
 /* il campo con i passi già scelti in questo turno */
 function view(){const s=M.copy(S);s.mark=S.mark;if(turn&&turn.m){M.walk(s,turn.m);if(turn.t>=0&&(turn.side>=0||S.water[turn.t]===1||s.water[turn.t]===1)){M.act(s,turn.t,turn.side);M.settle(s)}}return s}
 const moved=()=>{const s=M.copy(S);M.walk(s,turn.m);return s};
@@ -700,19 +716,19 @@ function say(h,p,buttons){$('mh').textContent=h;$('mp').textContent=p;const b=$(
 
 function draw(anim=true){
   field.dataset.stage=stage;const s=view(),can=new Set,mine=new Set;let sel=-1;tiles(s,anim);
-  if(stage==='pawn')for(let p=0;p<3;p++)if(M.exits(s,p))mine.add(s.pos[p]);
+  if(stage==='pawn')for(let p=me*3;p<me*3+3;p++)if(M.exits(s,p))mine.add(s.pos[p]);
   if(stage==='move'){sel=s.pos[turn.p];M.moves(s,turn.p).forEach(m=>can.add(m.to))}
   if(stage==='tile'){targets().forEach(t=>can.add(t));sel=turn.t;can.delete(sel)}
   const X=tut&&['pawn','move','tile'].includes(stage)&&expect();if(X){const keep=(q,t)=>{const h=q.has(t);q.clear();if(h)q.add(t)};keep(mine,X.from);keep(can,stage==='move'?X.to:X.t)}
   for(let p=0;p<6;p++){const t=s.pos[p],r=t/5|0,up=t-5;put(p,t%5,r);lie(p,s.down[p]);
-    pw[p].classList.toggle('mine',mine.has(t)||!tut&&stage==='move'&&p<3&&p!==turn.p&&M.exits(s,p)>0&&!can.has(up));pw[p].classList.toggle('up',!!turn&&stage==='move'&&turn.p===p);
+    pw[p].classList.toggle('mine',mine.has(t)||!tut&&stage==='move'&&ours(p)&&p!==turn.p&&M.exits(s,p)>0&&!can.has(up));pw[p].classList.toggle('up',!!turn&&stage==='move'&&turn.p===p);
     pw[p].classList.toggle('thin',can.has(up)||stage==='tile'&&sel===up&&sel>=0)}
   bt.forEach((b,t)=>{const p=M.at(s,t),w=s.water[t];b.className='hit'+(can.has(t)?' can':'')+(mine.has(t)?' mine':'')+(sel===t?' sel':'')+(last===t&&!tut&&(stage==='pawn'||stage==='over')?' last':'')+(tut&&tut.mark.includes(t)&&!can.has(t)&&!mine.has(t)&&sel!==t?' mark':'');
     b.setAttribute('aria-label',T_('cell',{r:(t/5|0)+1,k:t%5+1})+[...(w===2?[T_('flooded')]:[L.cols[s.color[t]],s.river[t]<0?T_('noRiver'):T_('river',{s:s.river[t]}),...(w?[T_('token')]:[])]),...(p<0?[]:[T_(p<3?'lumW':'lumB'),...(s.down[p]?[T_('lying')]:[])]),...(can.has(t)||mine.has(t)?[T_('can')]:[])].join(', '));
     b.tabIndex=can.has(t)||mine.has(t)||sel===t?0:-1});
   sides(s);
-  [0,1].forEach(w=>{const n=M.fallen(s,w);$('w'+w).className=(stage==='ai'?1:0)===w&&stage!=='over'&&stage!=='deal'?'on':'';
-    $('w'+w).innerHTML=img(w?foeImg():'P_0')+`<span><b>${w?tut?L.cpu:L.levels[lev-1][0]:L.you}</b>${T_('down',{n})}<span class="pips"><i class="${n>0?'x':''}"></i><i class="${n>1?'x':''}"></i></span></span>`});
+  [0,1].forEach(w=>{const n=M.fallen(s,w);$('w'+w).className=(stage==='ai'?1:me)===w&&stage!=='over'&&stage!=='deal'?'on':'';
+    $('w'+w).innerHTML=img(w?foeImg():'P_0')+`<span><b>${pvp()?L.sidesName[w]:w?tut?L.cpu:L.levels[lev-1][0]:L.you}</b>${T_('down',{n})}<span class="pips"><i class="${n>0?'x':''}"></i><i class="${n>1?'x':''}"></i></span></span>`});
   $('undo').disabled=!tut&&!['move','tile'].includes(stage);$('ok').disabled=!ready()&&!(tut&&tut.go)}
 
 /* frecce attorno alla tessera scelta: su quale lato va il fiume */
@@ -730,7 +746,7 @@ function guide(){
   if(ready()){const v=view(),w=M.winner(v,me);
     if(w===me)return say(T_('winH'),T_('win'));
     if(w>=0)return say(T_('warnH'),T_('lose'));
-    const foe=v.down.some((x,p)=>p>2&&x&&!S.down[p]),own=v.down.some((x,p)=>p<3&&x&&!S.down[p]);
+    const foe=v.down.some((x,p)=>!ours(p)&&x&&!S.down[p]),own=v.down.some((x,p)=>ours(p)&&x&&!S.down[p]);
     if(own)return say(T_('warnH'),T_('own'));
     if(foe)return say(T_('foeH'),T_('foe'));
     return say(H,T_(t<0?'none':q.water[t]===1?'brim':q.river[t]>=0?'shifted':'placed',{c}))}
@@ -739,7 +755,7 @@ function guide(){
 function tap(t){
   if(tut)return tutTap(t);
   if(!['pawn','move','tile'].includes(stage))return;const s=view(),p=M.at(s,t);
-  if(stage!=='tile'&&p>=0&&p<3){if(!M.exits(s,p))return say(T_('shutH'),T_('shut'));
+  if(stage!=='tile'&&ours(p)){if(!M.exits(s,p))return say(T_('shutH'),T_('shut'));
     if(stage==='move'&&turn.p===p)return reset();turn={p,m:null,t:-1,side:-1};stage='move';draw();return guide()}
   if(stage==='pawn')return p>=0?say(T_('moveH'),T_('notYours')):guide();
   if(stage==='move'){const all=M.moves(s,turn.p);let f=all.filter(m=>m.to===t);if(!f.length)f=all.filter(m=>m.path.includes(t));
@@ -764,9 +780,11 @@ async function go(m){const g=G;stage='walk';bt.forEach(b=>b.className='hit');pw.
 function commit(m){const before=S.down,mark=S.mark,r=M.play(S,m);S=r.s;S.mark=mark;turn=null;if(tut)return{w:r.w};mem.game=r.w<0?{s:S,lev}:null;mem.turns=(mem.turns||0)+1;
   if(r.w>=0){const a=mem.tally[lev]=mem.tally[lev]||[0,0];a[r.w]++}save();
   return{w:r.w,own:[0,1,2].filter(p=>S.down[p]&&!before[p]).length,foe:[3,4,5].filter(p=>S.down[p]&&!before[p]).length}}
-$('ok').onclick=()=>{if(tut&&tut.go){const f=tut.go;tut.go=null;$('ok').disabled=true;return f()}if(!ready())return;if(tut)tut.mark=[];last=-1;const r=commit({...turn.m,t:turn.t,side:turn.side});if(r.w>=0)return finish(r.w);cpu()};
+$('ok').onclick=()=>{if(tut&&tut.go){const f=tut.go;tut.go=null;$('ok').disabled=true;return f()}if(!ready())return;if(tut)tut.mark=[];last=pvp()?turn.t:-1;const r=commit({...turn.m,t:turn.t,side:turn.side});if(r.w>=0)return finish(r.w);pvp()?pass(r):cpu()};
 $('undo').onclick=()=>{if(tut)return show(false);if(['move','tile'].includes(stage))reset()};
 
+/* PvP: tocca all'altro giocatore */
+function pass(r){me=S.player;stage='pawn';draw();say(T_('turn'),[...[0,1].filter(w=>w?r.foe:r.own).map(w=>L.pvp.down1[w]),T_('pick')].join(' '))}
 async function cpu(){const g=G;stage='ai';draw();say(T_('cpuH'),T_('think'));
   const[m]=await Promise.all([tut?tut.reply():think({color:S.color,river:S.river,water:S.water,pos:S.pos,down:S.down,player:1},lev),wait(750)]);if(g!==G)return;
   const full=M.moves(S,m.p).find(x=>x.dir===m.dir&&x.steps===m.steps);pw[m.p].classList.add('up');say(T_('cpuH'),T_('cpuMove'));await wait(450);if(g!==G)return;pw[m.p].classList.remove('up');
@@ -778,13 +796,13 @@ async function cpu(){const g=G;stage='ai';draw();say(T_('cpuH'),T_('think'));
   if(tut){draw();say(T_('cpuH'),what);await wait(1300);if(g===G)tutTurn();return}
   stage='pawn';draw();say(T_('moveH'),[what,...(r.own?[T_('cpuYours')]:r.foe?[T_('cpuOwn')]:[]),T_('yourTurn')].join(' '))}
 
-async function finish(w){const g=G;stage='over';draw();say(T_(w===me?'wonH':'lostH'),T_(w===me?'won':'lost'));await wait(1500);if(g!==G)return;
+async function finish(w){const g=G;stage='over';if(pvp())me=w;draw();say(T_(w===me?'wonH':'lostH'),T_(w===me?'won':'lost'));await wait(1500);if(g!==G)return;
   if(tut){mem.lev=1;save();$('l-1').checked=true;tune();$('ei').src=IMG.P_0;$('et').textContent=T_('tutWon');$('ep').textContent=T_('tutEnd');buttons(true);return $('end').showModal()}
-  buttons(false);  const a=mem.tally[lev]||[0,0];$('ei').src=IMG[w===me?'P_0':foeImg()];$('et').textContent=T_(w===me?'wonH':'lostH');
-  $('ep').textContent=T_(w===me?'won':'lost')+' '+T_('tally',{lv:L.levels[lev-1][0],a:a[0],b:a[1]});$('end').showModal()}
+  buttons(false);  const a=mem.tally[lev]||[0,0];$('ei').src=IMG[w===0?'P_0':foeImg()];$('et').textContent=T_(w===me?'wonH':'lostH');
+  $('ep').textContent=T_(w===me?'won':'lost')+' '+T_('tally',{lv:pvp()?'':L.levels[lev-1][0],a:a[0],b:a[1]});$('end').showModal()}
 
 /* ---------- tutorial: la partita TUT, con le mosse già decise e un testo per ogni passo ---------- */
-let tut=null;const foeImg=()=>`P_${tut?3:2+lev}`;
+let tut=null;const foeImg=()=>`P_${tut||pvp()?3:2+lev}`;
 const total=()=>L.deal.length+L.turns.reduce((n,t)=>n+(t.i||[]).length+['p','d','t','s','k'].filter(k=>t[k]).length,0);
 const script=i=>{const[p,dir,steps,t,side]=TUT.x[i];return{p,dir,steps,t,side}};
 const expect=()=>{const x=script(tut.i*2),from=S.pos[x.p],m=M.moves(S,x.p).find(m=>m.dir===x.dir&&m.steps===x.steps);return{...x,m,from:turn&&turn.m?-1:from,to:m&&m.to}};
@@ -806,10 +824,10 @@ function tutTap(t){if(!['pawn','move','tile'].includes(stage))return;const X=exp
 function buttons(on){$('again').textContent=T_(on?'tutPlay':'again');$('menu').textContent=T_(on?'menu':'change');$('look').textContent=T_(on?'tutAgain':'look')}
 
 /* ---------- inizio ---------- */
-function show(game){$('home').hidden=game;$('game').hidden=!game;if(game)fit();else{G++;setTut(null);if($('end').open)$('end').close();$('resume').hidden=!mem.game}scrollTo(0,0)}
+function show(game){$('home').hidden=game;$('game').hidden=!game;if(game)fit();else{G++;setTut(null);lev=1;me=0;if($('end').open)$('end').close();$('resume').hidden=!mem.game}scrollTo(0,0)}
 function setTut(o){tut=o;document.body.classList.toggle('tut',!!o);$('bar').hidden=!o;$('bar').style.width=0;$('undo').textContent=T_(o?'quit':'undo');$('ok').textContent=T_('ok')}
 async function start(){
-  const g=++G;lev=mem.lev;turn=null;last=-1;stage='deal';
+  const g=++G;lev=mem.lev;me=0;turn=null;last=-1;stage='deal';
   if(!lev){setTut({i:-1,k:'',done:0,mark:[],go:null,reply:()=>script(tut.i*2+1)});S={...M.copy({...TUT.s,water:Array(25).fill(0),down:[0,0,0,0,0,0],player:0}),mark:TUT.s.mark}}
   else{setTut(null);do S=M.deal();while([0,1,2,3,4,5].some(p=>!M.exits(S,p)));S.player=mem.first==='r'?Math.random()*2|0:+mem.first;mem.game={s:S,lev};save()}
   show(true);build(S);draw(false);
@@ -822,8 +840,9 @@ async function start(){
   rv.forEach(e=>{if(e){e.style.visibility='';e.classList.add('drop')}});await wait(350);if(g!==G)return;if(tut){await info(L.deal[1],S.river.map((d,t)=>d<0?-1:t));if(g!==G)return;tut.mark=[];draw(false)}
   pw.forEach((e,p)=>{e.style.visibility='';e.style.animationDelay=p*70+'ms';e.classList.add('drop')});await wait(1000);if(g!==G)return;pw.forEach(e=>{e.classList.remove('drop');e.style.animationDelay=''});
   if(tut){await info(L.deal[2],S.pos.slice(0,3));if(g!==G)return;await info(L.deal[3]);if(g===G)tutTurn();return}
+  if(pvp()){me=S.player;stage='pawn';draw();return say(T_('first'),T_('pick'))}
   if(S.player){say(T_('firstCpuH'),T_('firstCpu'));await wait(700);if(g===G)cpu()}else{stage='pawn';draw();say(T_('firstYouH'),T_('pick'))}}
-function resume(){G++;setTut(null);lev=mem.game.lev;S=mem.game.s;turn=null;last=-1;stage='pawn';show(true);build(S);if(S.player){draw(false);cpu()}else{draw(false);guide()}}
+function resume(){G++;setTut(null);lev=mem.game.lev;S=mem.game.s;me=pvp()?S.player:0;turn=null;last=-1;stage='pawn';show(true);build(S);if(S.player&&!pvp()){draw(false);cpu()}else{draw(false);guide();if(pvp())$('mh').textContent=T_('turn')}}
 
 /* misura: il campo riempie lo spazio che resta */
 function fit(){if($('game').hidden)return;const W=document.documentElement.clientWidth,H=innerHeight,tall=matchMedia('(max-aspect-ratio:11/10)').matches;let u;
@@ -833,7 +852,7 @@ function fit(){if($('game').hidden)return;const W=document.documentElement.clien
 addEventListener('resize',fit);
 
 /* versione nuova sul sito: chi ha in memoria la copia vecchia la cambia da solo, mai durante una partita */
-const VER='be0420add0c3';let asking=false;
+const VER='d5ff4d183436';let asking=false;
 async function fresh(){if(asking||!/github\.io$|^localhost$/.test(location.hostname)||!$('game').hidden)return;asking=true;
   try{const r=await fetch('versione.txt?'+Date.now(),{cache:'no-store'}),v=r.ok?(await r.text()).trim():'';
     if(/^[0-9a-f]{12}$/.test(v)&&v!==VER&&sessionStorage.impasseVer!==v){
@@ -843,9 +862,9 @@ async function fresh(){if(asking||!/github\.io$|^localhost$/.test(location.hostn
 addEventListener('pageshow',fresh);document.addEventListener('visibilitychange',()=>document.hidden||fresh());
 
 /* ---------- pagina iniziale ---------- */
-$('levels').innerHTML=`<label class="wide"><input type="radio" name="lev" id="l-0" value="0"><span class="three">${img('P_0')+img('P_1')+img('P_2')}</span><b></b><small></small></label>`+[1,2,3].map(l=>`<label><input type="radio" name="lev" id="l-${l}" value="${l}">${img('P_'+(2+l))}<b></b><small></small></label>`).join('');
+$('levels').innerHTML=`<label class="wide"><input type="radio" name="lev" id="l-0" value="0"><span class="three">${img('P_0')+img('P_1')+img('P_2')}</span><b></b><small></small></label>`+[1,2,3].map(l=>`<label><input type="radio" name="lev" id="l-${l}" value="${l}">${img('P_'+(2+l))}<b></b><small></small></label>`).join('')+`<label class="wide"><input type="radio" name="lev" id="l-4" value="4"><span class="three">${img('P_0')+img('P_3')}</span><b></b><small></small></label>`;
 $('l-'+mem.lev).checked=true;$('f-'+mem.first).checked=true;
-const tune=()=>{$('whoF').disabled=$('l-0').checked};tune();
+const tune=()=>{const v=$('l-4').checked;$('whoF').disabled=$('l-0').checked;$('f-0').nextSibling.textContent=v?L.sidesName[0]:L.you;$('f-1').nextSibling.textContent=v?L.sidesName[1]:L.cpu};tune();
 $('setup').onchange=()=>{tune();mem.lev=+document.querySelector('[name=lev]:checked').value;mem.first=document.querySelector('[name=first]:checked').value;save()};
 $('setup').onsubmit=e=>{e.preventDefault();start()};
 $('resume').onclick=resume;$('resume').hidden=!mem.game;
@@ -856,7 +875,7 @@ $('end').addEventListener('close',()=>{if(stage==='over'&&!tut)say($('mh').textC
 const v='verde',m='marrone',g='gialla',T=(c,o)=>({c,...o});
 const HERO=[[T(v),T(m,{m:'nera'}),T(g),T(v,{m:'goccia2',v:2}),T(m)],[T(g,{m:'goccia1',v:1}),T(m),T(v,{m:'bianca'}),T(g),T(g,{m:'nera'})],[T(g),T(v,{m:'goccia0',v:0}),T(v,{v:1}),T(m,{m:'goccia3',v:3}),T(v)],[T(m,{m:'nera'}),T(v),T(g,{v:0,g:2}),T(v,{w:1}),T(g,{m:'goccia0',v:0})],[T(m),T(g,{m:'bianca'}),T(v),T(m,{m:'goccia1',v:1}),T(g)]];
 const HP=[[2,0,0,2],[3,0,3,2],[4,1,4,2],[1,2,0,2],[5,3,1,2],[0,4,2,2]];
-const small=matchMedia('(max-width:860px)'),hero=()=>{$('hero').hidden=small.matches;$('heroSmall').hidden=!small.matches;small.matches?scene($('heroSmall'),HERO.slice(0,2),HP.filter(p=>p[1]<2)):scene($('hero'),HERO,HP)};small.onchange=hero;hero();
+const small=matchMedia('(max-width:860px)'),hero=()=>{$('hero').hidden=small.matches;$('heroSmall').hidden=!small.matches;small.matches?scene($('heroSmall'),HERO.slice(0,1),HP.filter(p=>p[1]<1)):scene($('hero'),HERO,HP)};small.onchange=hero;hero();
 
 /* ---------- regole illustrate ---------- */
 /* FIG: riquadri [tessere, Lumíne, segni]; segni: a frecce [r,c,r,c], ok spunte, no croci, sel e blu contorni. to = prima e dopo; min = larghezza minima di un riquadro */
@@ -912,7 +931,7 @@ document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>{$('rules').s
 function speak(k){L=TESTI[k];mem.lang=k;save();document.documentElement.lang=k;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T_(e.dataset.t));document.querySelectorAll('[data-l]').forEach(e=>{e.title=T_(e.dataset.l);e.setAttribute('aria-label',e.title)});
   $('toLang').textContent=Object.values(TESTI).map(x=>x.name).join(' / ');$('toLang').setAttribute('aria-label',`${T_('lang')} (${L.name})`);
-  [...$('levels').children].forEach((e,i)=>{e.querySelector('b').textContent=i?L.levels[i-1][0]:L.tutName;e.querySelector('small').textContent=i?L.levels[i-1][1]:L.tutDesc});
+  [...$('levels').children].forEach((e,i)=>{const q=i===4?[L.pvpName,L.pvpDesc]:i?L.levels[i-1]:[L.tutName,L.tutDesc];e.querySelector('b').textContent=q[0];e.querySelector('small').textContent=q[1]});tune();
   book()}
 const askLang=on=>{$('lang').hidden=!on;$('home').hidden=on;scrollTo(0,0)};
 $('trio').innerHTML=[0,1,2].map(i=>img('P_'+i)).join('');
